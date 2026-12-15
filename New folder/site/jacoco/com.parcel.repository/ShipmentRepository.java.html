@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ShipmentRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ParcelDeliveryManagementSystem</a> &gt; <a href="index.source.html" class="el_package">com.parcel.repository</a> &gt; <span class="el_source">ShipmentRepository.java</span></div><h1>ShipmentRepository.java</h1><pre class="source lang-java linenums">
+package com.parcel.repository;
+
+import com.parcel.model.Shipment;
+import java.util.ArrayList;
+import java.util.List;
+import com.parcel.model.Driver;
+
+<span class="fc" id="L9">public class ShipmentRepository {</span>
+
+<span class="fc" id="L11">    private final List&lt;Shipment&gt; shipments =</span>
+            new ArrayList&lt;&gt;();
+
+    public void save(Shipment shipment) {
+<span class="fc" id="L15">        shipments.add(shipment);</span>
+<span class="fc" id="L16">    }</span>
+
+    public Shipment findByTrackingNumber(String trackingNumber) {
+
+<span class="fc bfc" id="L20" title="All 2 branches covered.">        if (trackingNumber == null) {</span>
+<span class="fc" id="L21">            return null;</span>
+        }
+
+<span class="fc bfc" id="L24" title="All 2 branches covered.">        for (Shipment shipment : shipments) {</span>
+<span class="fc" id="L25">            if (shipment.getTrackingNumber()</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">                    .equals(trackingNumber)) {</span>
+<span class="fc" id="L27">                return shipment;</span>
+            }
+<span class="fc" id="L29">        }</span>
+
+<span class="fc" id="L31">        return null;</span>
+    }
+
+    public List&lt;Shipment&gt; findAll() {
+<span class="fc" id="L35">        return new ArrayList&lt;&gt;(shipments);</span>
+    }
+    public boolean update(Shipment shipment) {
+
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">        if (shipment == null) {</span>
+<span class="nc" id="L40">            return false;</span>
+        }
+
+<span class="pc bpc" id="L43" title="1 of 2 branches missed.">        for (int i = 0; i &lt; shipments.size(); i++) {</span>
+
+<span class="fc" id="L45">            if (shipments.get(i).getShipmentId()</span>
+<span class="pc bpc" id="L46" title="1 of 2 branches missed.">                    == shipment.getShipmentId()) {</span>
+
+<span class="fc" id="L48">                shipments.set(i, shipment);</span>
+<span class="fc" id="L49">                return true;</span>
+            }
+        }
+
+<span class="nc" id="L53">        return false;</span>
+    }
+    public boolean updateWithDriver(
+            Shipment shipment, Driver driver) {
+
+<span class="fc" id="L58">        return update(shipment);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CreateShipmentFrame.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ParcelDeliveryManagementSystem</a> &gt; <a href="index.source.html" class="el_package">com.parcel.ui</a> &gt; <span class="el_source">CreateShipmentFrame.java</span></div><h1>CreateShipmentFrame.java</h1><pre class="source lang-java linenums">
+package com.parcel.ui;
+
+import com.parcel.model.Shipment;
+import com.parcel.service.ShipmentService;
+import com.parcel.repository.PersistentShipmentRepository;
+
+import javax.swing.*;
+import java.awt.*;
+
+public class CreateShipmentFrame extends JFrame {
+
+<span class="nc" id="L13">    private final ShipmentService service =</span>
+            new ShipmentService(
+                    new PersistentShipmentRepository());
+
+<span class="nc" id="L17">    private final JTextField id = new JTextField();</span>
+<span class="nc" id="L18">    private final JTextField sender = new JTextField();</span>
+<span class="nc" id="L19">    private final JTextField receiver = new JTextField();</span>
+<span class="nc" id="L20">    private final JTextField senderAddress = new JTextField();</span>
+<span class="nc" id="L21">    private final JTextField receiverAddress = new JTextField();</span>
+<span class="nc" id="L22">    private final JTextField weight = new JTextField();</span>
+<span class="nc" id="L23">    private final JTextField length = new JTextField();</span>
+<span class="nc" id="L24">    private final JTextField width = new JTextField();</span>
+<span class="nc" id="L25">    private final JTextField height = new JTextField();</span>
+
+<span class="nc" id="L27">    public CreateShipmentFrame() {</span>
+
+<span class="nc" id="L29">        setTitle(&quot;Create Shipment&quot;);</span>
+<span class="nc" id="L30">        setSize(600, 550);</span>
+<span class="nc" id="L31">        setLocationRelativeTo(null);</span>
+<span class="nc" id="L32">        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);</span>
+
+<span class="nc" id="L34">        setLayout(new BorderLayout());</span>
+
+<span class="nc" id="L36">        JLabel title = new JLabel(</span>
+                &quot;Create New Shipment&quot;,
+                SwingConstants.CENTER);
+
+<span class="nc" id="L40">        title.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 24));</span>
+<span class="nc" id="L41">        title.setBackground(new Color(25, 45, 75));</span>
+<span class="nc" id="L42">        title.setForeground(Color.WHITE);</span>
+<span class="nc" id="L43">        title.setOpaque(true);</span>
+<span class="nc" id="L44">        title.setPreferredSize(new Dimension(600, 65));</span>
+
+<span class="nc" id="L46">        add(title, BorderLayout.NORTH);</span>
+
+<span class="nc" id="L48">        JPanel form = new JPanel(</span>
+                new GridLayout(9, 2, 10, 10));
+
+<span class="nc" id="L51">        form.setBorder(</span>
+<span class="nc" id="L52">                BorderFactory.createEmptyBorder(20, 30, 20, 30));</span>
+
+<span class="nc" id="L54">        form.add(new JLabel(&quot;Shipment ID:&quot;));</span>
+<span class="nc" id="L55">        form.add(id);</span>
+
+<span class="nc" id="L57">        form.add(new JLabel(&quot;Sender Name:&quot;));</span>
+<span class="nc" id="L58">        form.add(sender);</span>
+
+<span class="nc" id="L60">        form.add(new JLabel(&quot;Receiver Name:&quot;));</span>
+<span class="nc" id="L61">        form.add(receiver);</span>
+
+<span class="nc" id="L63">        form.add(new JLabel(&quot;Sender Address:&quot;));</span>
+<span class="nc" id="L64">        form.add(senderAddress);</span>
+
+<span class="nc" id="L66">        form.add(new JLabel(&quot;Receiver Address:&quot;));</span>
+<span class="nc" id="L67">        form.add(receiverAddress);</span>
+
+<span class="nc" id="L69">        form.add(new JLabel(&quot;Weight (kg):&quot;));</span>
+<span class="nc" id="L70">        form.add(weight);</span>
+
+<span class="nc" id="L72">        form.add(new JLabel(&quot;Length (cm):&quot;));</span>
+<span class="nc" id="L73">        form.add(length);</span>
+
+<span class="nc" id="L75">        form.add(new JLabel(&quot;Width (cm):&quot;));</span>
+<span class="nc" id="L76">        form.add(width);</span>
+
+<span class="nc" id="L78">        form.add(new JLabel(&quot;Height (cm):&quot;));</span>
+<span class="nc" id="L79">        form.add(height);</span>
+
+<span class="nc" id="L81">        add(form, BorderLayout.CENTER);</span>
+
+<span class="nc" id="L83">        JButton save = new JButton(&quot;Create Shipment&quot;);</span>
+
+<span class="nc" id="L85">        save.setBackground(new Color(35, 100, 170));</span>
+<span class="nc" id="L86">        save.setForeground(Color.WHITE);</span>
+<span class="nc" id="L87">        save.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 16));</span>
+
+<span class="nc" id="L89">        save.addActionListener(e -&gt; createShipment());</span>
+
+<span class="nc" id="L91">        JButton back = new JButton(&quot;Back&quot;);</span>
+<span class="nc" id="L92">        back.addActionListener(e -&gt; dispose());</span>
+
+<span class="nc" id="L94">        JPanel buttons = new JPanel();</span>
+<span class="nc" id="L95">        buttons.add(save);</span>
+<span class="nc" id="L96">        buttons.add(back);</span>
+
+<span class="nc" id="L98">        add(buttons, BorderLayout.SOUTH);</span>
+<span class="nc" id="L99">    }</span>
+
+    private void createShipment() {
+
+        try {
+
+<span class="nc" id="L105">            Shipment shipment = service.createShipment(</span>
+<span class="nc" id="L106">                    Integer.parseInt(id.getText().trim()),</span>
+<span class="nc" id="L107">                    sender.getText(),</span>
+<span class="nc" id="L108">                    receiver.getText(),</span>
+<span class="nc" id="L109">                    senderAddress.getText(),</span>
+<span class="nc" id="L110">                    receiverAddress.getText(),</span>
+<span class="nc" id="L111">                    Double.parseDouble(weight.getText()),</span>
+<span class="nc" id="L112">                    Double.parseDouble(length.getText()),</span>
+<span class="nc" id="L113">                    Double.parseDouble(width.getText()),</span>
+<span class="nc" id="L114">                    Double.parseDouble(height.getText())</span>
+            );
+
+<span class="nc" id="L117">            JOptionPane.showMessageDialog(this,</span>
+                    &quot;Shipment created successfully!&quot;
+                            + &quot;\nTracking Number: &quot;
+<span class="nc" id="L120">                            + shipment.getTrackingNumber()</span>
+                            + &quot;\nDelivery Fee: &quot;
+<span class="nc" id="L122">                            + shipment.getDeliveryFee() + &quot; JOD&quot;);</span>
+
+<span class="nc" id="L124">            dispose();</span>
+
+<span class="nc" id="L126">        } catch (NumberFormatException e) {</span>
+
+<span class="nc" id="L128">            JOptionPane.showMessageDialog(this,</span>
+                    &quot;Please enter valid numeric values.&quot;,
+                    &quot;Invalid Input&quot;,
+                    JOptionPane.ERROR_MESSAGE);
+
+<span class="nc" id="L133">        } catch (Exception e) {</span>
+
+<span class="nc" id="L135">            JOptionPane.showMessageDialog(this,</span>
+<span class="nc" id="L136">                    e.getMessage(),</span>
+                    &quot;Error&quot;,
+                    JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L139">        }</span>
+<span class="nc" id="L140">    }</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

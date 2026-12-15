@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TrackShipmentFrame.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ParcelDeliveryManagementSystem</a> &gt; <a href="index.source.html" class="el_package">com.parcel.ui</a> &gt; <span class="el_source">TrackShipmentFrame.java</span></div><h1>TrackShipmentFrame.java</h1><pre class="source lang-java linenums">
+package com.parcel.ui;
+
+import com.parcel.model.Shipment;
+import com.parcel.repository.PersistentShipmentRepository;
+import com.parcel.service.ShipmentService;
+
+import javax.swing.*;
+import java.awt.*;
+
+public class TrackShipmentFrame extends JFrame {
+
+<span class="nc" id="L13">    private final ShipmentService service =</span>
+            new ShipmentService(
+                    new PersistentShipmentRepository());
+
+<span class="nc" id="L17">    private final JTextField trackingField =</span>
+            new JTextField(30);
+
+<span class="nc" id="L20">    private final JTextArea resultArea =</span>
+            new JTextArea();
+
+<span class="nc" id="L23">    public TrackShipmentFrame() {</span>
+
+<span class="nc" id="L25">        setTitle(&quot;Track Shipment&quot;);</span>
+<span class="nc" id="L26">        setSize(750, 600);</span>
+<span class="nc" id="L27">        setLocationRelativeTo(null);</span>
+<span class="nc" id="L28">        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);</span>
+
+<span class="nc" id="L30">        setLayout(new BorderLayout());</span>
+
+<span class="nc" id="L32">        JLabel title = new JLabel(</span>
+                &quot;Track Shipment&quot;,
+                SwingConstants.CENTER);
+
+<span class="nc" id="L36">        title.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 24));</span>
+<span class="nc" id="L37">        title.setBackground(new Color(25, 45, 75));</span>
+<span class="nc" id="L38">        title.setForeground(Color.WHITE);</span>
+<span class="nc" id="L39">        title.setOpaque(true);</span>
+<span class="nc" id="L40">        title.setPreferredSize(new Dimension(750, 65));</span>
+
+<span class="nc" id="L42">        add(title, BorderLayout.NORTH);</span>
+
+<span class="nc" id="L44">        JPanel center = new JPanel(new BorderLayout());</span>
+
+<span class="nc" id="L46">        JPanel searchPanel = new JPanel();</span>
+
+<span class="nc" id="L48">        JButton track = new JButton(&quot;Track&quot;);</span>
+
+<span class="nc" id="L50">        searchPanel.add(new JLabel(&quot;Tracking Number:&quot;));</span>
+<span class="nc" id="L51">        searchPanel.add(trackingField);</span>
+<span class="nc" id="L52">        searchPanel.add(track);</span>
+
+<span class="nc" id="L54">        center.add(searchPanel, BorderLayout.NORTH);</span>
+
+<span class="nc" id="L56">        resultArea.setEditable(false);</span>
+<span class="nc" id="L57">        resultArea.setFont(</span>
+                new Font(&quot;Monospaced&quot;, Font.PLAIN, 15));
+
+<span class="nc" id="L60">        resultArea.setMargin(</span>
+                new Insets(20, 20, 20, 20));
+
+<span class="nc" id="L63">        center.add(new JScrollPane(resultArea),</span>
+                BorderLayout.CENTER);
+
+<span class="nc" id="L66">        add(center, BorderLayout.CENTER);</span>
+
+<span class="nc" id="L68">        JButton back = new JButton(&quot;Back&quot;);</span>
+
+<span class="nc" id="L70">        JPanel buttons = new JPanel();</span>
+<span class="nc" id="L71">        buttons.add(back);</span>
+
+<span class="nc" id="L73">        add(buttons, BorderLayout.SOUTH);</span>
+
+<span class="nc" id="L75">        track.addActionListener(e -&gt; trackShipment());</span>
+
+<span class="nc" id="L77">        trackingField.addActionListener(e -&gt; trackShipment());</span>
+
+<span class="nc" id="L79">        back.addActionListener(e -&gt; dispose());</span>
+<span class="nc" id="L80">    }</span>
+
+    private void trackShipment() {
+
+<span class="nc" id="L84">        String tracking = trackingField.getText().trim();</span>
+
+<span class="nc" id="L86">        resultArea.setText(&quot;&quot;);</span>
+
+<span class="nc bnc" id="L88" title="All 2 branches missed.">        if (tracking.isEmpty()) {</span>
+
+<span class="nc" id="L90">            JOptionPane.showMessageDialog(this,</span>
+                    &quot;Please enter a tracking number.&quot;);
+
+<span class="nc" id="L93">            return;</span>
+        }
+
+        try {
+
+<span class="nc" id="L98">            Shipment shipment =</span>
+<span class="nc" id="L99">                    service.trackShipment(tracking);</span>
+
+<span class="nc bnc" id="L101" title="All 2 branches missed.">            if (shipment == null) {</span>
+
+<span class="nc" id="L103">                resultArea.setText(&quot;Shipment not found.&quot;);</span>
+
+<span class="nc" id="L105">                return;</span>
+            }
+
+<span class="nc" id="L108">            resultArea.setText(</span>
+                    &quot;SHIPMENT DETAILS\n&quot;
+                            + &quot;--------------------------------\n\n&quot;
+                            + &quot;Shipment ID: &quot;
+<span class="nc" id="L112">                            + shipment.getShipmentId() + &quot;\n\n&quot;</span>
+
+                            + &quot;Tracking Number: &quot;
+<span class="nc" id="L115">                            + shipment.getTrackingNumber() + &quot;\n\n&quot;</span>
+
+                            + &quot;Sender: &quot;
+<span class="nc" id="L118">                            + shipment.getSenderName() + &quot;\n\n&quot;</span>
+
+                            + &quot;Receiver: &quot;
+<span class="nc" id="L121">                            + shipment.getReceiverName() + &quot;\n\n&quot;</span>
+
+                            + &quot;Sender Address: &quot;
+<span class="nc" id="L124">                            + shipment.getSenderAddress() + &quot;\n\n&quot;</span>
+
+                            + &quot;Receiver Address: &quot;
+<span class="nc" id="L127">                            + shipment.getReceiverAddress() + &quot;\n\n&quot;</span>
+
+                            + &quot;Weight: &quot;
+<span class="nc" id="L130">                            + shipment.getWeight() + &quot; kg\n\n&quot;</span>
+
+                            + &quot;Delivery Fee: &quot;
+<span class="nc" id="L133">                            + shipment.getDeliveryFee() + &quot; JOD\n\n&quot;</span>
+
+                            + &quot;Status: &quot;
+<span class="nc" id="L136">                            + shipment.getStatus() + &quot;\n\n&quot;</span>
+
+                            + &quot;Payment: &quot;
+<span class="nc bnc" id="L139" title="All 2 branches missed.">                            + (shipment.isPaid() ? &quot;Paid&quot; : &quot;Unpaid&quot;)</span>
+                            + &quot;\n\n&quot;
+
+                            + &quot;Driver: &quot;
+<span class="nc bnc" id="L143" title="All 2 branches missed.">                            + (shipment.getDriver() == null</span>
+<span class="nc" id="L144">                            ? &quot;Not assigned&quot;</span>
+<span class="nc" id="L145">                            : shipment.getDriver().getName())</span>
+                            + &quot;\n\n&quot;
+
+                            + &quot;Pickup Date: &quot;
+<span class="nc bnc" id="L149" title="All 2 branches missed.">                            + (shipment.getPickupDate() == null</span>
+<span class="nc" id="L150">                            ? &quot;Not scheduled&quot;</span>
+<span class="nc" id="L151">                            : shipment.getPickupDate())</span>
+                            + &quot;\n\n&quot;
+
+                            + &quot;Delivery Attempts: &quot;
+<span class="nc" id="L155">                            + shipment.getDeliveryAttempts()</span>
+            );
+
+<span class="nc" id="L158">            resultArea.setCaretPosition(0);</span>
+
+<span class="nc" id="L160">        } catch (Exception e) {</span>
+
+<span class="nc" id="L162">            JOptionPane.showMessageDialog(this,</span>
+<span class="nc" id="L163">                    e.getMessage(),</span>
+                    &quot;Error&quot;,
+                    JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L166">        }</span>
+<span class="nc" id="L167">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

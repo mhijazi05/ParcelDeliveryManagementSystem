@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DriverRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ParcelDeliveryManagementSystem</a> &gt; <a href="index.source.html" class="el_package">com.parcel.repository</a> &gt; <span class="el_source">DriverRepository.java</span></div><h1>DriverRepository.java</h1><pre class="source lang-java linenums">
+package com.parcel.repository;
+
+import com.parcel.model.Driver;
+import com.parcel.util.DatabaseConnection;
+
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+<span class="fc" id="L11">public class DriverRepository {</span>
+
+    public void save(Driver driver) throws SQLException {
+
+<span class="fc" id="L15">        String sql = &quot;&quot;&quot;</span>
+                INSERT INTO drivers
+                (driver_id, name, phone_number, available)
+                VALUES (?, ?, ?, ?)
+                &quot;&quot;&quot;;
+
+        try (Connection connection =
+<span class="fc" id="L22">                     DatabaseConnection.getConnection();</span>
+
+<span class="fc" id="L24">             PreparedStatement statement =</span>
+<span class="fc" id="L25">                     connection.prepareStatement(sql)) {</span>
+
+<span class="fc" id="L27">            statement.setInt(1, driver.getDriverId());</span>
+<span class="fc" id="L28">            statement.setString(2, driver.getName());</span>
+<span class="fc" id="L29">            statement.setString(3, driver.getPhoneNumber());</span>
+<span class="fc" id="L30">            statement.setBoolean(4, driver.isAvailable());</span>
+
+<span class="fc" id="L32">            statement.executeUpdate();</span>
+        }
+<span class="fc" id="L34">    }</span>
+
+    public List&lt;Driver&gt; findAll() throws SQLException {
+
+<span class="fc" id="L38">        List&lt;Driver&gt; drivers = new ArrayList&lt;&gt;();</span>
+
+<span class="fc" id="L40">        String sql = &quot;SELECT * FROM drivers&quot;;</span>
+
+        try (Connection connection =
+<span class="fc" id="L43">                     DatabaseConnection.getConnection();</span>
+
+<span class="fc" id="L45">             PreparedStatement statement =</span>
+<span class="fc" id="L46">                     connection.prepareStatement(sql);</span>
+
+<span class="fc" id="L48">             ResultSet result = statement.executeQuery()) {</span>
+
+<span class="fc bfc" id="L50" title="All 2 branches covered.">            while (result.next()) {</span>
+
+<span class="fc" id="L52">                Driver driver = new Driver(</span>
+<span class="fc" id="L53">                        result.getInt(&quot;driver_id&quot;),</span>
+<span class="fc" id="L54">                        result.getString(&quot;name&quot;),</span>
+<span class="fc" id="L55">                        result.getString(&quot;phone_number&quot;),</span>
+<span class="fc" id="L56">                        result.getBoolean(&quot;available&quot;)</span>
+                );
+
+<span class="fc" id="L59">                drivers.add(driver);</span>
+<span class="fc" id="L60">            }</span>
+        }
+
+<span class="fc" id="L63">        return drivers;</span>
+    }
+
+    public boolean update(Driver driver) throws SQLException {
+
+<span class="fc" id="L68">        String sql = &quot;&quot;&quot;</span>
+                UPDATE drivers
+                SET name = ?, phone_number = ?, available = ?
+                WHERE driver_id = ?
+                &quot;&quot;&quot;;
+
+        try (Connection connection =
+<span class="fc" id="L75">                     DatabaseConnection.getConnection();</span>
+
+<span class="fc" id="L77">             PreparedStatement statement =</span>
+<span class="fc" id="L78">                     connection.prepareStatement(sql)) {</span>
+
+<span class="fc" id="L80">            statement.setString(1, driver.getName());</span>
+<span class="fc" id="L81">            statement.setString(2, driver.getPhoneNumber());</span>
+<span class="fc" id="L82">            statement.setBoolean(3, driver.isAvailable());</span>
+<span class="fc" id="L83">            statement.setInt(4, driver.getDriverId());</span>
+
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">            return statement.executeUpdate() &gt; 0;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

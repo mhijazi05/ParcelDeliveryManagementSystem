@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PaymentFrame.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ParcelDeliveryManagementSystem</a> &gt; <a href="index.source.html" class="el_package">com.parcel.ui</a> &gt; <span class="el_source">PaymentFrame.java</span></div><h1>PaymentFrame.java</h1><pre class="source lang-java linenums">
+package com.parcel.ui;
+
+import com.parcel.model.Shipment;
+import com.parcel.repository.PersistentShipmentRepository;
+import com.parcel.service.ShipmentService;
+
+import javax.swing.*;
+import java.awt.*;
+
+public class PaymentFrame extends JFrame {
+
+<span class="nc" id="L13">    private final ShipmentService service =</span>
+            new ShipmentService(
+                    new PersistentShipmentRepository());
+
+<span class="nc" id="L17">    private final JTextField trackingField =</span>
+            new JTextField();
+
+<span class="nc" id="L20">    private final JTextField amountField =</span>
+            new JTextField();
+
+<span class="nc" id="L23">    private final JLabel feeLabel =</span>
+            new JLabel(&quot;-&quot;);
+
+<span class="nc" id="L26">    private final JLabel statusLabel =</span>
+            new JLabel(&quot;-&quot;);
+
+<span class="nc" id="L29">    public PaymentFrame() {</span>
+
+<span class="nc" id="L31">        setTitle(&quot;Payment&quot;);</span>
+<span class="nc" id="L32">        setSize(650, 400);</span>
+<span class="nc" id="L33">        setLocationRelativeTo(null);</span>
+<span class="nc" id="L34">        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);</span>
+
+<span class="nc" id="L36">        setLayout(new BorderLayout());</span>
+
+<span class="nc" id="L38">        JLabel title = new JLabel(</span>
+                &quot;Shipment Payment&quot;,
+                SwingConstants.CENTER);
+
+<span class="nc" id="L42">        title.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 24));</span>
+<span class="nc" id="L43">        title.setBackground(new Color(25, 45, 75));</span>
+<span class="nc" id="L44">        title.setForeground(Color.WHITE);</span>
+<span class="nc" id="L45">        title.setOpaque(true);</span>
+<span class="nc" id="L46">        title.setPreferredSize(new Dimension(650, 65));</span>
+
+<span class="nc" id="L48">        add(title, BorderLayout.NORTH);</span>
+
+<span class="nc" id="L50">        JPanel form = new JPanel(</span>
+                new GridLayout(4, 2, 15, 15));
+
+<span class="nc" id="L53">        form.setBorder(</span>
+<span class="nc" id="L54">                BorderFactory.createEmptyBorder(25, 30, 25, 30));</span>
+
+<span class="nc" id="L56">        form.add(new JLabel(&quot;Tracking Number:&quot;));</span>
+<span class="nc" id="L57">        form.add(trackingField);</span>
+
+<span class="nc" id="L59">        form.add(new JLabel(&quot;Delivery Fee:&quot;));</span>
+<span class="nc" id="L60">        form.add(feeLabel);</span>
+
+<span class="nc" id="L62">        form.add(new JLabel(&quot;Payment Status:&quot;));</span>
+<span class="nc" id="L63">        form.add(statusLabel);</span>
+
+<span class="nc" id="L65">        form.add(new JLabel(&quot;Payment Amount (JOD):&quot;));</span>
+<span class="nc" id="L66">        form.add(amountField);</span>
+
+<span class="nc" id="L68">        add(form, BorderLayout.CENTER);</span>
+
+<span class="nc" id="L70">        JButton search = new JButton(&quot;Find Shipment&quot;);</span>
+<span class="nc" id="L71">        JButton pay = new JButton(&quot;Record Payment&quot;);</span>
+<span class="nc" id="L72">        JButton back = new JButton(&quot;Back&quot;);</span>
+
+<span class="nc" id="L74">        pay.setBackground(new Color(35, 100, 170));</span>
+<span class="nc" id="L75">        pay.setForeground(Color.WHITE);</span>
+
+<span class="nc" id="L77">        JPanel buttons = new JPanel();</span>
+
+<span class="nc" id="L79">        buttons.add(search);</span>
+<span class="nc" id="L80">        buttons.add(pay);</span>
+<span class="nc" id="L81">        buttons.add(back);</span>
+
+<span class="nc" id="L83">        add(buttons, BorderLayout.SOUTH);</span>
+
+<span class="nc" id="L85">        search.addActionListener(e -&gt; findShipment());</span>
+
+<span class="nc" id="L87">        pay.addActionListener(e -&gt; recordPayment());</span>
+
+<span class="nc" id="L89">        back.addActionListener(e -&gt; dispose());</span>
+<span class="nc" id="L90">    }</span>
+
+    private void findShipment() {
+
+<span class="nc" id="L94">        feeLabel.setText(&quot;-&quot;);</span>
+<span class="nc" id="L95">        statusLabel.setText(&quot;-&quot;);</span>
+<span class="nc" id="L96">        amountField.setText(&quot;&quot;);</span>
+
+        try {
+
+<span class="nc" id="L100">            Shipment shipment = service.trackShipment(</span>
+<span class="nc" id="L101">                    trackingField.getText().trim());</span>
+
+<span class="nc bnc" id="L103" title="All 2 branches missed.">            if (shipment == null) {</span>
+
+<span class="nc" id="L105">                JOptionPane.showMessageDialog(this,</span>
+                        &quot;Shipment not found.&quot;);
+
+<span class="nc" id="L108">                return;</span>
+            }
+
+<span class="nc" id="L111">            feeLabel.setText(</span>
+<span class="nc" id="L112">                    shipment.getDeliveryFee() + &quot; JOD&quot;);</span>
+
+<span class="nc" id="L114">            statusLabel.setText(</span>
+<span class="nc bnc" id="L115" title="All 2 branches missed.">                    shipment.isPaid() ? &quot;Paid&quot; : &quot;Unpaid&quot;);</span>
+
+<span class="nc bnc" id="L117" title="All 2 branches missed.">            if (!shipment.isPaid()) {</span>
+
+<span class="nc" id="L119">                amountField.setText(</span>
+<span class="nc" id="L120">                        String.valueOf(</span>
+<span class="nc" id="L121">                                shipment.getDeliveryFee()));</span>
+            }
+
+<span class="nc" id="L124">        } catch (Exception e) {</span>
+
+<span class="nc" id="L126">            showError(e);</span>
+<span class="nc" id="L127">        }</span>
+<span class="nc" id="L128">    }</span>
+
+    private void recordPayment() {
+
+        try {
+
+<span class="nc" id="L134">            String tracking =</span>
+<span class="nc" id="L135">                    trackingField.getText().trim();</span>
+
+<span class="nc" id="L137">            double amount = Double.parseDouble(</span>
+<span class="nc" id="L138">                    amountField.getText().trim());</span>
+
+<span class="nc" id="L140">            boolean success =</span>
+<span class="nc" id="L141">                    service.recordPayment(tracking, amount);</span>
+
+<span class="nc bnc" id="L143" title="All 2 branches missed.">            if (success) {</span>
+
+<span class="nc" id="L145">                JOptionPane.showMessageDialog(this,</span>
+                        &quot;Payment recorded successfully!&quot;);
+
+<span class="nc" id="L148">                findShipment();</span>
+
+            } else {
+
+<span class="nc" id="L152">                JOptionPane.showMessageDialog(this,</span>
+                        &quot;Payment failed. Check shipment, &quot;
+                                + &quot;amount and payment status.&quot;);
+            }
+
+<span class="nc" id="L157">        } catch (NumberFormatException e) {</span>
+
+<span class="nc" id="L159">            JOptionPane.showMessageDialog(this,</span>
+                    &quot;Please enter a valid payment amount.&quot;);
+
+<span class="nc" id="L162">        } catch (Exception e) {</span>
+
+<span class="nc" id="L164">            showError(e);</span>
+<span class="nc" id="L165">        }</span>
+<span class="nc" id="L166">    }</span>
+
+    private void showError(Exception e) {
+
+<span class="nc" id="L170">        JOptionPane.showMessageDialog(this,</span>
+<span class="nc" id="L171">                e.getMessage(),</span>
+                &quot;Error&quot;,
+                JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L174">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DatabaseOperationsTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ParcelDeliveryManagementSystem</a> &gt; <a href="index.source.html" class="el_package">com.parcel.util</a> &gt; <span class="el_source">DatabaseOperationsTest.java</span></div><h1>DatabaseOperationsTest.java</h1><pre class="source lang-java linenums">
+package com.parcel.util;
+
+import com.parcel.model.Driver;
+import com.parcel.model.Shipment;
+import com.parcel.model.ShipmentStatus;
+import com.parcel.repository.PersistentShipmentRepository;
+import com.parcel.service.DriverService;
+import com.parcel.service.ShipmentService;
+
+import java.time.LocalDate;
+
+<span class="nc" id="L13">public class DatabaseOperationsTest {</span>
+
+    public static void main(String[] args) {
+
+        try {
+
+<span class="nc" id="L19">            ShipmentService service = new ShipmentService(</span>
+                    new PersistentShipmentRepository());
+
+<span class="nc" id="L22">            DriverService driverService = new DriverService();</span>
+
+<span class="nc" id="L24">            Driver driver =</span>
+<span class="nc" id="L25">                    driverService.registerDriverInDatabase(</span>
+                            2001,
+                            &quot;Khaled Ahmad&quot;,
+                            &quot;0797654321&quot;);
+
+<span class="nc" id="L30">            Shipment shipment = service.createShipment(</span>
+                    2001,
+                    &quot;Mohammad Ali&quot;,
+                    &quot;Ahmad Omar&quot;,
+                    &quot;Amman Jordan&quot;,
+                    &quot;Irbid Jordan&quot;,
+                    4.5, 20, 15, 10);
+
+<span class="nc" id="L38">            String tracking = shipment.getTrackingNumber();</span>
+
+<span class="nc" id="L40">            System.out.println(&quot;Tracking: &quot; + tracking);</span>
+
+<span class="nc" id="L42">            System.out.println(&quot;Assign Driver: &quot;</span>
+<span class="nc" id="L43">                    + service.assignDriver(tracking, driver));</span>
+
+<span class="nc" id="L45">            System.out.println(&quot;Schedule Pickup: &quot;</span>
+<span class="nc" id="L46">                    + service.schedulePickup(</span>
+<span class="nc" id="L47">                    tracking, LocalDate.now().plusDays(1)));</span>
+
+<span class="nc" id="L49">            System.out.println(&quot;Update Status: &quot;</span>
+<span class="nc" id="L50">                    + service.updateShipmentStatus(</span>
+                    tracking,
+                    ShipmentStatus.OUT_FOR_DELIVERY));
+
+<span class="nc" id="L54">            System.out.println(&quot;Record Payment: &quot;</span>
+<span class="nc" id="L55">                    + service.recordPayment(</span>
+<span class="nc" id="L56">                    tracking, shipment.getDeliveryFee()));</span>
+
+<span class="nc" id="L58">            System.out.println(&quot;Confirm Delivery: &quot;</span>
+<span class="nc" id="L59">                    + service.confirmDelivery(tracking));</span>
+
+<span class="nc" id="L61">            ShipmentService newService = new ShipmentService(</span>
+                    new PersistentShipmentRepository());
+
+<span class="nc" id="L64">            Shipment saved = newService.trackShipment(tracking);</span>
+
+<span class="nc" id="L66">            System.out.println(&quot;Saved Status: &quot;</span>
+<span class="nc" id="L67">                    + saved.getStatus());</span>
+
+<span class="nc" id="L69">            System.out.println(&quot;Saved Payment: &quot;</span>
+<span class="nc" id="L70">                    + saved.isPaid());</span>
+
+<span class="nc" id="L72">            System.out.println(&quot;Driver Available: &quot;</span>
+<span class="nc" id="L73">                    + saved.getDriver().isAvailable());</span>
+
+<span class="nc" id="L75">            System.out.println(newService.generateDeliveryReport());</span>
+
+<span class="nc" id="L77">        } catch (Exception e) {</span>
+
+<span class="nc" id="L79">            e.printStackTrace();</span>
+<span class="nc" id="L80">        }</span>
+<span class="nc" id="L81">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

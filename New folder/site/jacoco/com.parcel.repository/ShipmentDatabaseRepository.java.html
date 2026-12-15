@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ShipmentDatabaseRepository.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ParcelDeliveryManagementSystem</a> &gt; <a href="index.source.html" class="el_package">com.parcel.repository</a> &gt; <span class="el_source">ShipmentDatabaseRepository.java</span></div><h1>ShipmentDatabaseRepository.java</h1><pre class="source lang-java linenums">
+package com.parcel.repository;
+
+import com.parcel.model.Shipment;
+import com.parcel.util.DatabaseConnection;
+
+import java.sql.*;
+import com.parcel.model.Driver;
+import com.parcel.model.ShipmentStatus;
+import java.util.ArrayList;
+import java.util.List;
+<span class="fc" id="L12">public class ShipmentDatabaseRepository {</span>
+
+    public void save(Shipment shipment)
+            throws SQLException {
+
+<span class="fc" id="L17">        String sql = &quot;&quot;&quot;</span>
+                INSERT INTO shipments (
+                    shipment_id,
+                    tracking_number,
+                    sender_name,
+                    receiver_name,
+                    sender_address,
+                    receiver_address,
+                    weight,
+                    length,
+                    width,
+                    height,
+                    status,
+                    delivery_fee,
+                    driver_id,
+                    pickup_date,
+                    delivery_attempts,
+                    paid
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                        ?, ?, ?, ?, ?, ?)
+                &quot;&quot;&quot;;
+
+        try (Connection connection =
+<span class="fc" id="L41">                     DatabaseConnection.getConnection();</span>
+
+<span class="fc" id="L43">             PreparedStatement statement =</span>
+<span class="fc" id="L44">                     connection.prepareStatement(sql)) {</span>
+
+<span class="fc" id="L46">            statement.setInt(1, shipment.getShipmentId());</span>
+<span class="fc" id="L47">            statement.setString(2, shipment.getTrackingNumber());</span>
+<span class="fc" id="L48">            statement.setString(3, shipment.getSenderName());</span>
+<span class="fc" id="L49">            statement.setString(4, shipment.getReceiverName());</span>
+<span class="fc" id="L50">            statement.setString(5, shipment.getSenderAddress());</span>
+<span class="fc" id="L51">            statement.setString(6, shipment.getReceiverAddress());</span>
+<span class="fc" id="L52">            statement.setDouble(7, shipment.getWeight());</span>
+<span class="fc" id="L53">            statement.setDouble(8, shipment.getLength());</span>
+<span class="fc" id="L54">            statement.setDouble(9, shipment.getWidth());</span>
+<span class="fc" id="L55">            statement.setDouble(10, shipment.getHeight());</span>
+<span class="fc" id="L56">            statement.setString(11, shipment.getStatus().name());</span>
+<span class="fc" id="L57">            statement.setDouble(12, shipment.getDeliveryFee());</span>
+
+<span class="pc bpc" id="L59" title="1 of 2 branches missed.">            if (shipment.getDriver() == null) {</span>
+<span class="fc" id="L60">                statement.setNull(13, Types.INTEGER);</span>
+            } else {
+<span class="nc" id="L62">                statement.setInt(13,</span>
+<span class="nc" id="L63">                        shipment.getDriver().getDriverId());</span>
+            }
+
+<span class="pc bpc" id="L66" title="1 of 2 branches missed.">            if (shipment.getPickupDate() == null) {</span>
+<span class="fc" id="L67">                statement.setNull(14, Types.DATE);</span>
+            } else {
+<span class="nc" id="L69">                statement.setDate(14,</span>
+<span class="nc" id="L70">                        Date.valueOf(shipment.getPickupDate()));</span>
+            }
+
+<span class="fc" id="L73">            statement.setInt(15,</span>
+<span class="fc" id="L74">                    shipment.getDeliveryAttempts());</span>
+
+<span class="fc" id="L76">            statement.setBoolean(16, shipment.isPaid());</span>
+
+<span class="fc" id="L78">            statement.executeUpdate();</span>
+        }
+<span class="fc" id="L80">    }</span>
+
+    public List&lt;Shipment&gt; findAll() throws SQLException {
+
+<span class="fc" id="L84">        List&lt;Shipment&gt; shipments = new ArrayList&lt;&gt;();</span>
+
+<span class="fc" id="L86">        String sql = &quot;&quot;&quot;</span>
+                SELECT s.*, d.name AS driver_name,
+                       d.phone_number, d.available
+                FROM shipments s
+                LEFT JOIN drivers d
+                ON s.driver_id = d.driver_id
+                &quot;&quot;&quot;;
+
+        try (Connection connection =
+<span class="fc" id="L95">                     DatabaseConnection.getConnection();</span>
+
+<span class="fc" id="L97">             PreparedStatement statement =</span>
+<span class="fc" id="L98">                     connection.prepareStatement(sql);</span>
+
+<span class="fc" id="L100">             ResultSet result = statement.executeQuery()) {</span>
+
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            while (result.next()) {</span>
+
+<span class="fc" id="L104">                Shipment shipment = new Shipment(</span>
+<span class="fc" id="L105">                        result.getInt(&quot;shipment_id&quot;),</span>
+<span class="fc" id="L106">                        result.getString(&quot;tracking_number&quot;),</span>
+<span class="fc" id="L107">                        result.getString(&quot;sender_name&quot;),</span>
+<span class="fc" id="L108">                        result.getString(&quot;receiver_name&quot;),</span>
+<span class="fc" id="L109">                        result.getString(&quot;sender_address&quot;),</span>
+<span class="fc" id="L110">                        result.getString(&quot;receiver_address&quot;),</span>
+<span class="fc" id="L111">                        result.getDouble(&quot;weight&quot;),</span>
+<span class="fc" id="L112">                        result.getDouble(&quot;length&quot;),</span>
+<span class="fc" id="L113">                        result.getDouble(&quot;width&quot;),</span>
+<span class="fc" id="L114">                        result.getDouble(&quot;height&quot;),</span>
+<span class="fc" id="L115">                        ShipmentStatus.valueOf(</span>
+<span class="fc" id="L116">                                result.getString(&quot;status&quot;)),</span>
+<span class="fc" id="L117">                        result.getDouble(&quot;delivery_fee&quot;)</span>
+                );
+
+<span class="fc" id="L120">                int driverId = result.getInt(&quot;driver_id&quot;);</span>
+
+<span class="fc bfc" id="L122" title="All 2 branches covered.">                if (!result.wasNull()) {</span>
+
+<span class="fc" id="L124">                    Driver driver = new Driver(</span>
+                            driverId,
+<span class="fc" id="L126">                            result.getString(&quot;driver_name&quot;),</span>
+<span class="fc" id="L127">                            result.getString(&quot;phone_number&quot;),</span>
+<span class="fc" id="L128">                            result.getBoolean(&quot;available&quot;)</span>
+                    );
+
+<span class="fc" id="L131">                    shipment.setDriver(driver);</span>
+                }
+
+<span class="fc" id="L134">                Date pickupDate = result.getDate(&quot;pickup_date&quot;);</span>
+
+<span class="fc bfc" id="L136" title="All 2 branches covered.">                if (pickupDate != null) {</span>
+<span class="fc" id="L137">                    shipment.setPickupDate(</span>
+<span class="fc" id="L138">                            pickupDate.toLocalDate());</span>
+                }
+
+<span class="fc" id="L141">                for (int i = 0;</span>
+<span class="pc bpc" id="L142" title="1 of 2 branches missed.">                     i &lt; result.getInt(&quot;delivery_attempts&quot;); i++) {</span>
+
+<span class="nc" id="L144">                    shipment.incrementDeliveryAttempts();</span>
+                }
+
+<span class="fc" id="L147">                shipment.setPaid(result.getBoolean(&quot;paid&quot;));</span>
+
+<span class="fc" id="L149">                shipments.add(shipment);</span>
+<span class="fc" id="L150">            }</span>
+        }
+
+<span class="fc" id="L153">        return shipments;</span>
+    }
+
+    public boolean update(Shipment shipment)
+            throws SQLException {
+
+<span class="fc" id="L159">        String sql = &quot;&quot;&quot;</span>
+                UPDATE shipments
+                SET status = ?,
+                    delivery_fee = ?,
+                    driver_id = ?,
+                    pickup_date = ?,
+                    delivery_attempts = ?,
+                    paid = ?
+                WHERE shipment_id = ?
+                &quot;&quot;&quot;;
+
+        try (Connection connection =
+<span class="fc" id="L171">                     DatabaseConnection.getConnection();</span>
+
+<span class="fc" id="L173">             PreparedStatement statement =</span>
+<span class="fc" id="L174">                     connection.prepareStatement(sql)) {</span>
+
+<span class="fc" id="L176">            statement.setString(1,</span>
+<span class="fc" id="L177">                    shipment.getStatus().name());</span>
+
+<span class="fc" id="L179">            statement.setDouble(2,</span>
+<span class="fc" id="L180">                    shipment.getDeliveryFee());</span>
+
+<span class="fc bfc" id="L182" title="All 2 branches covered.">            if (shipment.getDriver() == null) {</span>
+<span class="fc" id="L183">                statement.setNull(3, Types.INTEGER);</span>
+            } else {
+<span class="fc" id="L185">                statement.setInt(3,</span>
+<span class="fc" id="L186">                        shipment.getDriver().getDriverId());</span>
+            }
+
+<span class="fc bfc" id="L189" title="All 2 branches covered.">            if (shipment.getPickupDate() == null) {</span>
+<span class="fc" id="L190">                statement.setNull(4, Types.DATE);</span>
+            } else {
+<span class="fc" id="L192">                statement.setDate(4,</span>
+<span class="fc" id="L193">                        Date.valueOf(shipment.getPickupDate()));</span>
+            }
+
+<span class="fc" id="L196">            statement.setInt(5,</span>
+<span class="fc" id="L197">                    shipment.getDeliveryAttempts());</span>
+
+<span class="fc" id="L199">            statement.setBoolean(6, shipment.isPaid());</span>
+
+<span class="fc" id="L201">            statement.setInt(7, shipment.getShipmentId());</span>
+
+<span class="pc bpc" id="L203" title="1 of 2 branches missed.">            return statement.executeUpdate() &gt; 0;</span>
+        }
+    }
+
+    public boolean updateWithDriver(
+            Shipment shipment, Driver driver)
+            throws SQLException {
+
+<span class="fc" id="L211">        String shipmentSql = &quot;&quot;&quot;</span>
+            UPDATE shipments
+            SET status = ?, driver_id = ?
+            WHERE shipment_id = ?
+            &quot;&quot;&quot;;
+
+<span class="fc" id="L217">        String driverSql = &quot;&quot;&quot;</span>
+           UPDATE drivers SET available=? WHERE driver_id=? AND available=?
+            &quot;&quot;&quot;;
+
+        try (Connection connection =
+<span class="fc" id="L222">                     DatabaseConnection.getConnection()) {</span>
+
+<span class="fc" id="L224">            connection.setAutoCommit(false);</span>
+
+<span class="fc" id="L226">            try (PreparedStatement shipmentStatement =</span>
+<span class="fc" id="L227">                         connection.prepareStatement(shipmentSql);</span>
+
+<span class="fc" id="L229">                 PreparedStatement driverStatement =</span>
+<span class="fc" id="L230">                         connection.prepareStatement(driverSql)) {</span>
+
+<span class="fc" id="L232">                shipmentStatement.setString(</span>
+<span class="fc" id="L233">                        1, shipment.getStatus().name());</span>
+
+<span class="fc bfc" id="L235" title="All 2 branches covered.">                if (shipment.getDriver() == null) {</span>
+<span class="fc" id="L236">                    shipmentStatement.setNull(</span>
+                            2, Types.INTEGER);
+                } else {
+<span class="fc" id="L239">                    shipmentStatement.setInt(</span>
+<span class="fc" id="L240">                            2, shipment.getDriver().getDriverId());</span>
+                }
+
+<span class="fc" id="L243">                shipmentStatement.setInt(</span>
+<span class="fc" id="L244">                        3, shipment.getShipmentId());</span>
+
+<span class="pc bpc" id="L246" title="1 of 2 branches missed.">                if (shipmentStatement.executeUpdate() != 1) {</span>
+<span class="nc" id="L247">                    connection.rollback();</span>
+<span class="nc" id="L248">                    return false;</span>
+                }
+
+<span class="fc bfc" id="L251" title="All 2 branches covered.">                if (driver != null) {</span>
+
+<span class="fc" id="L253">                    driverStatement.setBoolean(</span>
+<span class="fc" id="L254">                            1, driver.isAvailable());</span>
+
+<span class="fc" id="L256">                    driverStatement.setInt(</span>
+<span class="fc" id="L257">                            2, driver.getDriverId());</span>
+<span class="fc bfc" id="L258" title="All 2 branches covered.">                    driverStatement.setBoolean(3, !driver.isAvailable());</span>
+<span class="pc bpc" id="L259" title="1 of 2 branches missed.">                    if (driverStatement.executeUpdate() != 1) {</span>
+<span class="nc" id="L260">                        connection.rollback();</span>
+<span class="nc" id="L261">                        return false;</span>
+                    }
+                }
+
+<span class="fc" id="L265">                connection.commit();</span>
+
+<span class="fc" id="L267">                return true;</span>
+
+<span class="nc bnc" id="L269" title="All 8 branches missed.">            } catch (SQLException e) {</span>
+
+<span class="nc" id="L271">                connection.rollback();</span>
+<span class="nc" id="L272">                throw e;</span>
+            }
+<span class="nc bnc" id="L274" title="All 4 branches missed.">        }</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

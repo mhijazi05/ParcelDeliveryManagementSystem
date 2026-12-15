@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MainFrame.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ParcelDeliveryManagementSystem</a> &gt; <a href="index.source.html" class="el_package">com.parcel.ui</a> &gt; <span class="el_source">MainFrame.java</span></div><h1>MainFrame.java</h1><pre class="source lang-java linenums">
+package com.parcel.ui;
+
+import javax.swing.*;
+import java.awt.*;
+
+public class MainFrame extends JFrame {
+
+<span class="nc" id="L9">    public MainFrame() {</span>
+
+<span class="nc" id="L11">        setTitle(&quot;Parcel &amp; Delivery Management System&quot;);</span>
+<span class="nc" id="L12">        setSize(1000, 650);</span>
+<span class="nc" id="L13">        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);</span>
+<span class="nc" id="L14">        setLocationRelativeTo(null);</span>
+
+<span class="nc" id="L16">        setLayout(new BorderLayout());</span>
+
+<span class="nc" id="L18">        JLabel title = new JLabel(</span>
+                &quot;Parcel &amp; Delivery Management System&quot;,
+                SwingConstants.CENTER);
+
+<span class="nc" id="L22">        title.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 26));</span>
+<span class="nc" id="L23">        title.setForeground(Color.WHITE);</span>
+<span class="nc" id="L24">        title.setBackground(new Color(25, 45, 75));</span>
+<span class="nc" id="L25">        title.setOpaque(true);</span>
+<span class="nc" id="L26">        title.setPreferredSize(new Dimension(1000, 90));</span>
+
+<span class="nc" id="L28">        add(title, BorderLayout.NORTH);</span>
+
+<span class="nc" id="L30">        JPanel menu = new JPanel(new GridLayout(3, 2, 20, 20));</span>
+
+<span class="nc" id="L32">        menu.setBorder(</span>
+<span class="nc" id="L33">                BorderFactory.createEmptyBorder(40, 80, 40, 80));</span>
+
+<span class="nc" id="L35">        menu.setBackground(new Color(240, 244, 248));</span>
+
+<span class="nc" id="L37">        JButton createShipmentButton =</span>
+<span class="nc" id="L38">                createButton(&quot;Create Shipment&quot;);</span>
+
+<span class="nc" id="L40">        createShipmentButton.addActionListener(e -&gt;</span>
+<span class="nc" id="L41">                new CreateShipmentFrame().setVisible(true));</span>
+
+<span class="nc" id="L43">        menu.add(createShipmentButton);</span>
+<span class="nc" id="L44">        JButton manageShipmentsButton =</span>
+<span class="nc" id="L45">                createButton(&quot;Manage Shipments&quot;);</span>
+
+<span class="nc" id="L47">        manageShipmentsButton.addActionListener(e -&gt;</span>
+<span class="nc" id="L48">                new ManageShipmentsFrame().setVisible(true));</span>
+
+<span class="nc" id="L50">        menu.add(manageShipmentsButton);</span>
+<span class="nc" id="L51">        JButton trackShipmentButton =</span>
+<span class="nc" id="L52">                createButton(&quot;Track Shipment&quot;);</span>
+
+<span class="nc" id="L54">        trackShipmentButton.addActionListener(e -&gt;</span>
+<span class="nc" id="L55">                new TrackShipmentFrame().setVisible(true));</span>
+
+<span class="nc" id="L57">        menu.add(trackShipmentButton);</span>
+<span class="nc" id="L58">        JButton manageDriversButton =</span>
+<span class="nc" id="L59">                createButton(&quot;Manage Drivers&quot;);</span>
+
+<span class="nc" id="L61">        manageDriversButton.addActionListener(e -&gt;</span>
+<span class="nc" id="L62">                new ManageDriversFrame().setVisible(true));</span>
+
+<span class="nc" id="L64">        menu.add(manageDriversButton);</span>
+<span class="nc" id="L65">        JButton paymentButton =</span>
+<span class="nc" id="L66">                createButton(&quot;Payment&quot;);</span>
+
+<span class="nc" id="L68">        paymentButton.addActionListener(e -&gt;</span>
+<span class="nc" id="L69">                new PaymentFrame().setVisible(true));</span>
+
+<span class="nc" id="L71">        menu.add(paymentButton);</span>
+<span class="nc" id="L72">        JButton reportsButton =</span>
+<span class="nc" id="L73">                createButton(&quot;Reports&quot;);</span>
+
+<span class="nc" id="L75">        reportsButton.addActionListener(e -&gt;</span>
+<span class="nc" id="L76">                new ReportsFrame().setVisible(true));</span>
+
+<span class="nc" id="L78">        menu.add(reportsButton);</span>
+
+<span class="nc" id="L80">        add(menu, BorderLayout.CENTER);</span>
+
+<span class="nc" id="L82">        JLabel footer = new JLabel(</span>
+                &quot;SE430 - Software Testing Project&quot;,
+                SwingConstants.CENTER);
+
+<span class="nc" id="L86">        footer.setPreferredSize(new Dimension(1000, 45));</span>
+
+<span class="nc" id="L88">        add(footer, BorderLayout.SOUTH);</span>
+<span class="nc" id="L89">    }</span>
+
+    private JButton createButton(String text) {
+
+<span class="nc" id="L93">        JButton button = new JButton(text);</span>
+
+<span class="nc" id="L95">        button.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 18));</span>
+<span class="nc" id="L96">        button.setBackground(new Color(35, 100, 170));</span>
+<span class="nc" id="L97">        button.setForeground(Color.WHITE);</span>
+<span class="nc" id="L98">        button.setFocusPainted(false);</span>
+<span class="nc" id="L99">        button.setCursor(</span>
+                new Cursor(Cursor.HAND_CURSOR));
+
+<span class="nc" id="L102">        return button;</span>
+    }
+
+    public static void main(String[] args) {
+
+<span class="nc" id="L107">        SwingUtilities.invokeLater(() -&gt; {</span>
+<span class="nc" id="L108">            new MainFrame().setVisible(true);</span>
+<span class="nc" id="L109">        });</span>
+<span class="nc" id="L110">    }</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

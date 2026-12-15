@@ -1,0 +1,499 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ShipmentService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ParcelDeliveryManagementSystem</a> &gt; <a href="index.source.html" class="el_package">com.parcel.service</a> &gt; <span class="el_source">ShipmentService.java</span></div><h1>ShipmentService.java</h1><pre class="source lang-java linenums">
+package com.parcel.service;
+import com.parcel.model.Shipment;
+import com.parcel.model.ShipmentStatus;
+import com.parcel.util.TrackingNumberGenerator;
+import com.parcel.repository.ShipmentRepository;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Locale;
+import com.parcel.model.Driver;
+import java.time.LocalDate;
+import com.parcel.repository.ShipmentDatabaseRepository;
+import java.sql.SQLException;
+public class ShipmentService {
+    private final ShipmentRepository repository;
+
+    public ShipmentService() {
+<span class="fc" id="L18">        this(new ShipmentRepository());</span>
+<span class="fc" id="L19">    }</span>
+
+<span class="fc" id="L21">    public ShipmentService(ShipmentRepository repository) {</span>
+<span class="fc" id="L22">        this.repository = repository;</span>
+<span class="fc" id="L23">    }</span>
+<span class="fc" id="L24">    private final ShipmentDatabaseRepository databaseRepository =</span>
+            new ShipmentDatabaseRepository();
+    public boolean validateName(String name) {
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        return name != null</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">                &amp;&amp; name.trim().length() &gt;= 2</span>
+<span class="fc bfc" id="L29" title="All 2 branches covered.">                &amp;&amp; name.trim().length() &lt;= 50;</span>
+    }
+
+    public boolean validateWeight(double weight) {
+<span class="fc bfc" id="L33" title="All 4 branches covered.">        return weight &gt;= 0.5 &amp;&amp; weight &lt;= 50;</span>
+    }
+
+    public double calculateDeliveryFee(double weight) {
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        if (!validateWeight(weight)) {</span>
+<span class="fc" id="L38">            throw new IllegalArgumentException(&quot;Invalid weight&quot;);</span>
+        }
+
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        if (weight &lt;= 5) {</span>
+<span class="fc" id="L42">            return 3.0;</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        } else if (weight &lt;= 20) {</span>
+<span class="fc" id="L44">            return 5.0;</span>
+        } else {
+<span class="fc" id="L46">            return 10.0;</span>
+        }
+    }
+
+
+public boolean validateAddress(String address) {
+<span class="fc bfc" id="L52" title="All 2 branches covered.">    return address != null</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">            &amp;&amp; address.trim().length() &gt;= 5</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">            &amp;&amp; address.trim().length() &lt;= 100;</span>
+}
+
+public boolean validateDimensions(double length,
+                                  double width,
+                                  double height) {
+
+<span class="fc bfc" id="L61" title="All 12 branches covered.">    return length &gt;= 1 &amp;&amp; length &lt;= 100</span>
+            &amp;&amp; width &gt;= 1 &amp;&amp; width &lt;= 100
+            &amp;&amp; height &gt;= 1 &amp;&amp; height &lt;= 100;
+}
+
+    public Shipment createShipment(
+            int id,
+            String senderName,
+            String receiverName,
+            String senderAddress,
+            String receiverAddress,
+            double weight,
+            double length,
+            double width,
+            double height) {
+
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        if (id &lt;= 0) {</span>
+<span class="fc" id="L78">            throw new IllegalArgumentException(&quot;Invalid ID&quot;);</span>
+        }
+
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        if (!validateName(senderName)) {</span>
+<span class="fc" id="L82">            throw new IllegalArgumentException(&quot;Invalid sender name&quot;);</span>
+        }
+
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        if (!validateName(receiverName)) {</span>
+<span class="fc" id="L86">            throw new IllegalArgumentException(&quot;Invalid receiver name&quot;);</span>
+        }
+
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        if (!validateAddress(senderAddress)) {</span>
+<span class="fc" id="L90">            throw new IllegalArgumentException(&quot;Invalid sender address&quot;);</span>
+        }
+
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        if (!validateAddress(receiverAddress)) {</span>
+<span class="fc" id="L94">            throw new IllegalArgumentException(&quot;Invalid receiver address&quot;);</span>
+        }
+
+<span class="fc bfc" id="L97" title="All 2 branches covered.">        if (!validateWeight(weight)) {</span>
+<span class="fc" id="L98">            throw new IllegalArgumentException(&quot;Invalid weight&quot;);</span>
+        }
+
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        if (!validateDimensions(length, width, height)) {</span>
+<span class="fc" id="L102">            throw new IllegalArgumentException(&quot;Invalid dimensions&quot;);</span>
+        }
+
+<span class="fc" id="L105">        TrackingNumberGenerator generator =</span>
+                new TrackingNumberGenerator();
+
+<span class="fc" id="L108">        String trackingNumber =</span>
+<span class="fc" id="L109">                generator.generateTrackingNumber();</span>
+
+<span class="fc" id="L111">        double fee = calculateDeliveryFee(weight);</span>
+
+
+<span class="fc" id="L114">        Shipment shipment = new Shipment(</span>
+                id,
+                trackingNumber,
+                senderName,
+                receiverName,
+                senderAddress,
+                receiverAddress,
+                weight,
+                length,
+                width,
+                height,
+                ShipmentStatus.CREATED,
+                fee
+        );
+
+<span class="fc" id="L129">        repository.save(shipment);</span>
+
+<span class="fc" id="L131">        return shipment;</span>
+    }
+    public Shipment trackShipment(String trackingNumber) {
+<span class="fc" id="L134">        return repository.findByTrackingNumber(trackingNumber);</span>
+    }
+
+
+    public boolean updateShipmentStatus(
+            String trackingNumber, ShipmentStatus status) {
+
+<span class="fc" id="L141">        Shipment shipment = trackShipment(trackingNumber);</span>
+
+<span class="fc bfc" id="L143" title="All 4 branches covered.">        if (shipment == null || status == null) {</span>
+<span class="fc" id="L144">            return false;</span>
+        }
+
+<span class="fc" id="L147">        ShipmentStatus current = shipment.getStatus();</span>
+
+<span class="fc bfc" id="L149" title="All 5 branches covered.">        boolean allowed = switch (current) {</span>
+
+            case CREATED -&gt;
+<span class="fc bfc" id="L152" title="All 2 branches covered.">                    status == ShipmentStatus.PICKED_UP;</span>
+
+            case PICKED_UP -&gt;
+<span class="fc bfc" id="L155" title="All 2 branches covered.">                    status == ShipmentStatus.IN_TRANSIT;</span>
+
+            case IN_TRANSIT -&gt;
+<span class="fc bfc" id="L158" title="All 2 branches covered.">                    status == ShipmentStatus.OUT_FOR_DELIVERY;</span>
+
+            case FAILED_DELIVERY -&gt;
+<span class="fc bfc" id="L161" title="All 2 branches covered.">                    status == ShipmentStatus.OUT_FOR_DELIVERY</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">                            &amp;&amp; shipment.getDeliveryAttempts() &lt; 3;</span>
+
+<span class="fc" id="L164">            default -&gt; false;</span>
+        };
+
+<span class="fc bfc" id="L167" title="All 2 branches covered.">        if (!allowed) {</span>
+<span class="fc" id="L168">            return false;</span>
+        }
+
+<span class="fc" id="L171">        shipment.setStatus(status);</span>
+
+<span class="fc bfc" id="L173" title="All 2 branches covered.">        if (!repository.update(shipment)) {</span>
+<span class="fc" id="L174">            shipment.setStatus(current);</span>
+<span class="fc" id="L175">            return false;</span>
+        }
+
+<span class="fc" id="L178">        return true;</span>
+    }
+
+
+
+    public List&lt;Shipment&gt; searchShipments(String keyword) {
+
+<span class="fc" id="L185">        List&lt;Shipment&gt; results = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L187" title="All 4 branches covered.">        if (keyword == null || keyword.isBlank()) {</span>
+<span class="fc" id="L188">            return results;</span>
+        }
+
+<span class="fc" id="L191">        keyword = keyword.trim().toLowerCase(Locale.ROOT);</span>
+
+<span class="fc bfc" id="L193" title="All 2 branches covered.">        for (Shipment shipment : repository.findAll()) {</span>
+
+<span class="fc" id="L195">            if (shipment.getSenderName()</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">                    .toLowerCase(Locale.ROOT).contains(keyword)</span>
+<span class="fc" id="L197">                    || shipment.getReceiverName()</span>
+<span class="fc bfc" id="L198" title="All 2 branches covered.">                    .toLowerCase(Locale.ROOT).contains(keyword)</span>
+<span class="fc" id="L199">                    || shipment.getTrackingNumber()</span>
+<span class="fc bfc" id="L200" title="All 2 branches covered.">                    .toLowerCase(Locale.ROOT).contains(keyword)) {</span>
+
+<span class="fc" id="L202">                results.add(shipment);</span>
+            }
+<span class="fc" id="L204">        }</span>
+
+<span class="fc" id="L206">        return results;</span>
+    }
+
+    public List&lt;Shipment&gt; filterShipmentsByStatus(
+            ShipmentStatus status) {
+
+<span class="fc" id="L212">        List&lt;Shipment&gt; results = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L214" title="All 2 branches covered.">        if (status == null) {</span>
+<span class="fc" id="L215">            return results;</span>
+        }
+
+<span class="fc bfc" id="L218" title="All 2 branches covered.">        for (Shipment shipment : repository.findAll()) {</span>
+
+<span class="fc bfc" id="L220" title="All 2 branches covered.">            if (shipment.getStatus() == status) {</span>
+<span class="fc" id="L221">                results.add(shipment);</span>
+            }
+<span class="fc" id="L223">        }</span>
+
+<span class="fc" id="L225">        return results;</span>
+    }
+
+
+    public boolean assignDriver(
+            String trackingNumber, Driver driver) {
+
+<span class="fc" id="L232">        Shipment shipment = trackShipment(trackingNumber);</span>
+
+<span class="fc bfc" id="L234" title="All 4 branches covered.">        if (shipment == null || driver == null) {</span>
+<span class="fc" id="L235">            return false;</span>
+        }
+
+<span class="fc bfc" id="L238" title="All 2 branches covered.">        if (!driver.isAvailable()) {</span>
+<span class="fc" id="L239">            return false;</span>
+        }
+
+<span class="fc bfc" id="L242" title="All 2 branches covered.">        if (shipment.getDriver() != null) {</span>
+<span class="fc" id="L243">            return false;</span>
+        }
+
+<span class="fc bfc" id="L246" title="All 2 branches covered.">        if (shipment.getStatus() == ShipmentStatus.CANCELLED</span>
+<span class="fc bfc" id="L247" title="All 2 branches covered.">                || shipment.getStatus() == ShipmentStatus.DELIVERED) {</span>
+<span class="fc" id="L248">            return false;</span>
+        }
+
+<span class="fc" id="L251">        shipment.setDriver(driver);</span>
+<span class="fc" id="L252">        driver.setAvailable(false);</span>
+
+<span class="fc bfc" id="L254" title="All 2 branches covered.">        if (!repository.updateWithDriver(shipment, driver)) {</span>
+<span class="fc" id="L255">            shipment.setDriver(null);</span>
+<span class="fc" id="L256">            driver.setAvailable(true);</span>
+<span class="fc" id="L257">            return false;</span>
+        }
+
+<span class="fc" id="L260">        return true;</span>
+    }
+
+
+
+
+
+    public boolean schedulePickup(
+            String trackingNumber, LocalDate date) {
+
+<span class="fc" id="L270">        Shipment shipment = trackShipment(trackingNumber);</span>
+
+<span class="fc bfc" id="L272" title="All 4 branches covered.">        if (shipment == null || date == null) {</span>
+<span class="fc" id="L273">            return false;</span>
+        }
+
+<span class="fc bfc" id="L276" title="All 2 branches covered.">        if (date.isBefore(LocalDate.now())) {</span>
+<span class="fc" id="L277">            return false;</span>
+        }
+
+<span class="fc bfc" id="L280" title="All 2 branches covered.">        if (shipment.getStatus() != ShipmentStatus.CREATED) {</span>
+<span class="fc" id="L281">            return false;</span>
+        }
+
+<span class="fc" id="L284">        shipment.setPickupDate(date);</span>
+
+<span class="fc" id="L286">        return repository.update(shipment);</span>
+    }
+
+
+    public boolean cancelShipment(String trackingNumber) {
+
+<span class="fc" id="L292">        Shipment shipment = trackShipment(trackingNumber);</span>
+
+<span class="fc bfc" id="L294" title="All 2 branches covered.">        if (shipment == null</span>
+<span class="fc bfc" id="L295" title="All 2 branches covered.">                || shipment.getStatus() != ShipmentStatus.CREATED</span>
+<span class="fc bfc" id="L296" title="All 2 branches covered.">                || shipment.isPaid()) {</span>
+
+<span class="fc" id="L298">            return false;</span>
+        }
+
+<span class="pc bpc" id="L301" title="1 of 2 branches missed.">        if (shipment.getStatus() != ShipmentStatus.CREATED) {</span>
+<span class="nc" id="L302">            return false;</span>
+        }
+
+<span class="fc" id="L305">        Driver driver = shipment.getDriver();</span>
+
+<span class="fc" id="L307">        shipment.setStatus(ShipmentStatus.CANCELLED);</span>
+
+<span class="fc bfc" id="L309" title="All 2 branches covered.">        if (driver != null) {</span>
+<span class="fc" id="L310">            driver.setAvailable(true);</span>
+<span class="fc" id="L311">            shipment.setDriver(null);</span>
+        }
+
+<span class="fc" id="L314">        return repository.updateWithDriver(shipment, driver);</span>
+    }
+
+
+
+
+
+
+    public boolean recordDeliveryAttempt(
+            String trackingNumber) {
+
+<span class="fc" id="L325">        Shipment shipment = trackShipment(trackingNumber);</span>
+
+<span class="fc bfc" id="L327" title="All 2 branches covered.">        if (shipment == null) {</span>
+<span class="fc" id="L328">            return false;</span>
+        }
+
+<span class="fc bfc" id="L331" title="All 2 branches covered.">        if (shipment.getStatus() != ShipmentStatus.OUT_FOR_DELIVERY</span>
+<span class="fc bfc" id="L332" title="All 2 branches covered.">                &amp;&amp; shipment.getStatus() != ShipmentStatus.FAILED_DELIVERY) {</span>
+<span class="fc" id="L333">            return false;</span>
+        }
+
+<span class="fc bfc" id="L336" title="All 2 branches covered.">        if (shipment.getDeliveryAttempts() &gt;= 3) {</span>
+<span class="fc" id="L337">            return false;</span>
+        }
+
+<span class="fc" id="L340">        shipment.incrementDeliveryAttempts();</span>
+
+<span class="fc" id="L342">        shipment.setStatus(ShipmentStatus.FAILED_DELIVERY);</span>
+
+<span class="fc" id="L344">        return repository.update(shipment);</span>
+    }
+
+
+
+
+
+
+    public boolean confirmDelivery(String trackingNumber) {
+
+<span class="fc" id="L354">        Shipment shipment = trackShipment(trackingNumber);</span>
+
+<span class="fc bfc" id="L356" title="All 2 branches covered.">        if (shipment == null) {</span>
+<span class="fc" id="L357">            return false;</span>
+        }
+
+<span class="fc bfc" id="L360" title="All 2 branches covered.">        if (shipment.getStatus()</span>
+                != ShipmentStatus.OUT_FOR_DELIVERY) {
+<span class="fc" id="L362">            return false;</span>
+        }
+
+<span class="fc bfc" id="L365" title="All 2 branches covered.">        if (!shipment.isPaid()) {</span>
+<span class="fc" id="L366">            return false;</span>
+        }
+
+<span class="fc" id="L369">        shipment.setStatus(ShipmentStatus.DELIVERED);</span>
+
+<span class="fc" id="L371">        Driver driver = shipment.getDriver();</span>
+
+<span class="fc bfc" id="L373" title="All 2 branches covered.">        if (driver != null) {</span>
+<span class="fc" id="L374">            driver.setAvailable(true);</span>
+        }
+
+<span class="fc" id="L377">        return repository.updateWithDriver(shipment, driver);</span>
+    }
+
+
+
+
+    public boolean recordPayment(
+            String trackingNumber, double amount) {
+
+<span class="fc" id="L386">        Shipment shipment = trackShipment(trackingNumber);</span>
+
+<span class="fc bfc" id="L388" title="All 4 branches covered.">        if (shipment == null || shipment.isPaid()) {</span>
+<span class="fc" id="L389">            return false;</span>
+        }
+
+<span class="fc bfc" id="L392" title="All 2 branches covered.">        if (shipment.getStatus() == ShipmentStatus.CANCELLED) {</span>
+<span class="fc" id="L393">            return false;</span>
+        }
+
+<span class="fc bfc" id="L396" title="All 2 branches covered.">        if (Double.compare(amount, shipment.getDeliveryFee()) != 0) {</span>
+<span class="fc" id="L397">            return false;</span>
+        }
+
+<span class="fc" id="L400">        shipment.setPaid(true);</span>
+
+<span class="fc" id="L402">        return repository.update(shipment);</span>
+    }
+
+    public String generateDeliveryReport() {
+
+<span class="fc" id="L407">        int total = 0;</span>
+<span class="fc" id="L408">        int delivered = 0;</span>
+<span class="fc" id="L409">        int cancelled = 0;</span>
+<span class="fc" id="L410">        double revenue = 0;</span>
+
+<span class="fc bfc" id="L412" title="All 2 branches covered.">        for (Shipment shipment : repository.findAll()) {</span>
+
+<span class="fc" id="L414">            total++;</span>
+
+<span class="fc bfc" id="L416" title="All 2 branches covered.">            if (shipment.getStatus() == ShipmentStatus.DELIVERED) {</span>
+<span class="fc" id="L417">                delivered++;</span>
+            }
+
+<span class="fc bfc" id="L420" title="All 2 branches covered.">            if (shipment.getStatus() == ShipmentStatus.CANCELLED) {</span>
+<span class="fc" id="L421">                cancelled++;</span>
+            }
+
+<span class="fc bfc" id="L424" title="All 2 branches covered.">            if (shipment.isPaid()) {</span>
+<span class="fc" id="L425">                revenue += shipment.getDeliveryFee();</span>
+            }
+<span class="fc" id="L427">        }</span>
+
+<span class="fc" id="L429">        return &quot;Total Shipments: &quot; + total</span>
+                + &quot;\nDelivered: &quot; + delivered
+                + &quot;\nCancelled: &quot; + cancelled
+                + &quot;\nTotal Revenue: &quot; + revenue + &quot; JOD&quot;;
+    }
+
+    public Shipment createShipmentInDatabase(
+            int id,
+            String senderName,
+            String receiverName,
+            String senderAddress,
+            String receiverAddress,
+            double weight,
+            double length,
+            double width,
+            double height) throws SQLException {
+
+<span class="fc" id="L446">        Shipment shipment = createShipment(</span>
+                id,
+                senderName,
+                receiverName,
+                senderAddress,
+                receiverAddress,
+                weight,
+                length,
+                width,
+                height);
+
+<span class="fc" id="L457">        databaseRepository.save(shipment);</span>
+
+<span class="fc" id="L459">        return shipment;</span>
+    }
+
+    public List&lt;Shipment&gt; getAllShipmentsFromDatabase()
+            throws SQLException {
+
+<span class="fc" id="L465">        return databaseRepository.findAll();</span>
+    }
+
+    public Shipment trackShipmentInDatabase(
+            String trackingNumber) throws SQLException {
+
+<span class="pc bpc" id="L471" title="1 of 2 branches missed.">        if (trackingNumber == null) {</span>
+<span class="nc" id="L472">            return null;</span>
+        }
+
+<span class="fc bfc" id="L475" title="All 2 branches covered.">        for (Shipment shipment : databaseRepository.findAll()) {</span>
+
+<span class="fc" id="L477">            if (shipment.getTrackingNumber()</span>
+<span class="pc bpc" id="L478" title="1 of 2 branches missed.">                    .equals(trackingNumber)) {</span>
+
+<span class="fc" id="L480">                return shipment;</span>
+            }
+<span class="nc" id="L482">        }</span>
+
+<span class="fc" id="L484">        return null;</span>
+    }
+
+    public boolean updateShipmentInDatabase(
+            Shipment shipment) throws SQLException {
+
+<span class="fc bfc" id="L490" title="All 2 branches covered.">        if (shipment == null) {</span>
+<span class="fc" id="L491">            return false;</span>
+        }
+
+<span class="fc" id="L494">        return databaseRepository.update(shipment);</span>
+    }
+
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

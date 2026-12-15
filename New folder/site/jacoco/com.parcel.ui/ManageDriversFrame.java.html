@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ManageDriversFrame.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ParcelDeliveryManagementSystem</a> &gt; <a href="index.source.html" class="el_package">com.parcel.ui</a> &gt; <span class="el_source">ManageDriversFrame.java</span></div><h1>ManageDriversFrame.java</h1><pre class="source lang-java linenums">
+package com.parcel.ui;
+
+import com.parcel.model.Driver;
+import com.parcel.service.DriverService;
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+
+public class ManageDriversFrame extends JFrame {
+
+<span class="nc" id="L13">    private final DriverService service =</span>
+            new DriverService();
+
+<span class="nc" id="L16">    private final JTextField id = new JTextField();</span>
+<span class="nc" id="L17">    private final JTextField name = new JTextField();</span>
+<span class="nc" id="L18">    private final JTextField phone = new JTextField();</span>
+
+<span class="nc" id="L20">    private final DefaultTableModel model =</span>
+            new DefaultTableModel(
+                    new String[]{
+                            &quot;Driver ID&quot;, &quot;Name&quot;,
+                            &quot;Phone Number&quot;, &quot;Available&quot;
+<span class="nc" id="L25">                    }, 0) {</span>
+
+                @Override
+                public boolean isCellEditable(int row, int column) {
+<span class="nc" id="L29">                    return false;</span>
+                }
+            };
+
+<span class="nc" id="L33">    private final JTable table = new JTable(model);</span>
+
+<span class="nc" id="L35">    public ManageDriversFrame() {</span>
+
+<span class="nc" id="L37">        setTitle(&quot;Manage Drivers&quot;);</span>
+<span class="nc" id="L38">        setSize(850, 600);</span>
+<span class="nc" id="L39">        setLocationRelativeTo(null);</span>
+<span class="nc" id="L40">        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);</span>
+
+<span class="nc" id="L42">        setLayout(new BorderLayout());</span>
+
+<span class="nc" id="L44">        JLabel title = new JLabel(</span>
+                &quot;Manage Drivers&quot;,
+                SwingConstants.CENTER);
+
+<span class="nc" id="L48">        title.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 24));</span>
+<span class="nc" id="L49">        title.setBackground(new Color(25, 45, 75));</span>
+<span class="nc" id="L50">        title.setForeground(Color.WHITE);</span>
+<span class="nc" id="L51">        title.setOpaque(true);</span>
+<span class="nc" id="L52">        title.setPreferredSize(new Dimension(850, 65));</span>
+
+<span class="nc" id="L54">        add(title, BorderLayout.NORTH);</span>
+
+<span class="nc" id="L56">        JPanel center = new JPanel(new BorderLayout());</span>
+
+<span class="nc" id="L58">        JPanel form = new JPanel(</span>
+                new GridLayout(3, 2, 10, 10));
+
+<span class="nc" id="L61">        form.setBorder(</span>
+<span class="nc" id="L62">                BorderFactory.createEmptyBorder(15, 30, 15, 30));</span>
+
+<span class="nc" id="L64">        form.add(new JLabel(&quot;Driver ID:&quot;));</span>
+<span class="nc" id="L65">        form.add(id);</span>
+
+<span class="nc" id="L67">        form.add(new JLabel(&quot;Driver Name:&quot;));</span>
+<span class="nc" id="L68">        form.add(name);</span>
+
+<span class="nc" id="L70">        form.add(new JLabel(&quot;Phone Number:&quot;));</span>
+<span class="nc" id="L71">        form.add(phone);</span>
+
+<span class="nc" id="L73">        center.add(form, BorderLayout.NORTH);</span>
+
+<span class="nc" id="L75">        table.setRowHeight(28);</span>
+
+<span class="nc" id="L77">        table.setSelectionMode(</span>
+                ListSelectionModel.SINGLE_SELECTION);
+
+<span class="nc" id="L80">        center.add(new JScrollPane(table),</span>
+                BorderLayout.CENTER);
+
+<span class="nc" id="L83">        add(center, BorderLayout.CENTER);</span>
+
+<span class="nc" id="L85">        JButton register = new JButton(&quot;Register Driver&quot;);</span>
+<span class="nc" id="L86">        JButton update = new JButton(&quot;Update Driver&quot;);</span>
+<span class="nc" id="L87">        JButton refresh = new JButton(&quot;Refresh&quot;);</span>
+<span class="nc" id="L88">        JButton clear = new JButton(&quot;Clear&quot;);</span>
+<span class="nc" id="L89">        JButton back = new JButton(&quot;Back&quot;);</span>
+
+<span class="nc" id="L91">        JPanel buttons = new JPanel();</span>
+
+<span class="nc" id="L93">        buttons.add(register);</span>
+<span class="nc" id="L94">        buttons.add(update);</span>
+<span class="nc" id="L95">        buttons.add(refresh);</span>
+<span class="nc" id="L96">        buttons.add(clear);</span>
+<span class="nc" id="L97">        buttons.add(back);</span>
+
+<span class="nc" id="L99">        add(buttons, BorderLayout.SOUTH);</span>
+
+<span class="nc" id="L101">        register.addActionListener(e -&gt; registerDriver());</span>
+
+<span class="nc" id="L103">        update.addActionListener(e -&gt; updateDriver());</span>
+
+<span class="nc" id="L105">        refresh.addActionListener(e -&gt; loadDrivers());</span>
+
+<span class="nc" id="L107">        clear.addActionListener(e -&gt; clearFields());</span>
+
+<span class="nc" id="L109">        back.addActionListener(e -&gt; dispose());</span>
+
+<span class="nc" id="L111">        table.getSelectionModel().addListSelectionListener(e -&gt; {</span>
+
+<span class="nc" id="L113">            int row = table.getSelectedRow();</span>
+
+<span class="nc bnc" id="L115" title="All 4 branches missed.">            if (!e.getValueIsAdjusting() &amp;&amp; row &gt;= 0) {</span>
+
+<span class="nc" id="L117">                id.setText(model.getValueAt(row, 0).toString());</span>
+
+<span class="nc" id="L119">                name.setText(model.getValueAt(row, 1).toString());</span>
+
+<span class="nc" id="L121">                phone.setText(model.getValueAt(row, 2).toString());</span>
+
+<span class="nc" id="L123">                id.setEditable(false);</span>
+            }
+<span class="nc" id="L125">        });</span>
+
+<span class="nc" id="L127">        loadDrivers();</span>
+<span class="nc" id="L128">    }</span>
+
+    private void registerDriver() {
+
+        try {
+
+<span class="nc bnc" id="L134" title="All 2 branches missed.">            if (!id.isEditable()) {</span>
+<span class="nc" id="L135">                JOptionPane.showMessageDialog(this,</span>
+                        &quot;Press Clear before registering a new driver.&quot;);
+<span class="nc" id="L137">                return;</span>
+            }
+
+<span class="nc" id="L140">            service.registerDriverInDatabase(</span>
+<span class="nc" id="L141">                    Integer.parseInt(id.getText().trim()),</span>
+<span class="nc" id="L142">                    name.getText(),</span>
+<span class="nc" id="L143">                    phone.getText()</span>
+            );
+
+<span class="nc" id="L146">            JOptionPane.showMessageDialog(this,</span>
+                    &quot;Driver registered successfully!&quot;);
+
+<span class="nc" id="L149">            clearFields();</span>
+<span class="nc" id="L150">            loadDrivers();</span>
+
+<span class="nc" id="L152">        } catch (NumberFormatException e) {</span>
+
+<span class="nc" id="L154">            JOptionPane.showMessageDialog(this,</span>
+                    &quot;Please enter a valid Driver ID.&quot;);
+
+<span class="nc" id="L157">        } catch (Exception e) {</span>
+
+<span class="nc" id="L159">            showError(e);</span>
+<span class="nc" id="L160">        }</span>
+<span class="nc" id="L161">    }</span>
+
+    private void updateDriver() {
+
+<span class="nc" id="L165">        int row = table.getSelectedRow();</span>
+
+<span class="nc bnc" id="L167" title="All 2 branches missed.">        if (row == -1) {</span>
+
+<span class="nc" id="L169">            JOptionPane.showMessageDialog(this,</span>
+                    &quot;Please select a driver.&quot;);
+
+<span class="nc" id="L172">            return;</span>
+        }
+
+        try {
+
+<span class="nc" id="L177">            int driverId =</span>
+<span class="nc" id="L178">                    Integer.parseInt(</span>
+<span class="nc" id="L179">                            model.getValueAt(row, 0).toString());</span>
+
+<span class="nc" id="L181">            Driver selected = null;</span>
+
+<span class="nc bnc" id="L183" title="All 2 branches missed.">            for (Driver driver : service.getAllDrivers()) {</span>
+
+<span class="nc bnc" id="L185" title="All 2 branches missed.">                if (driver.getDriverId() == driverId) {</span>
+
+<span class="nc" id="L187">                    selected = driver;</span>
+<span class="nc" id="L188">                    break;</span>
+                }
+<span class="nc" id="L190">            }</span>
+
+<span class="nc" id="L192">            boolean success = service.updateDriverInDatabase(</span>
+                    selected,
+<span class="nc" id="L194">                    name.getText(),</span>
+<span class="nc" id="L195">                    phone.getText()</span>
+            );
+
+<span class="nc" id="L198">            JOptionPane.showMessageDialog(this,</span>
+<span class="nc bnc" id="L199" title="All 2 branches missed.">                    success</span>
+<span class="nc" id="L200">                            ? &quot;Driver updated successfully!&quot;</span>
+<span class="nc" id="L201">                            : &quot;Driver update failed.&quot;);</span>
+
+<span class="nc bnc" id="L203" title="All 2 branches missed.">            if (success) {</span>
+<span class="nc" id="L204">                clearFields();</span>
+<span class="nc" id="L205">                loadDrivers();</span>
+            }
+
+<span class="nc" id="L208">        } catch (Exception e) {</span>
+
+<span class="nc" id="L210">            showError(e);</span>
+<span class="nc" id="L211">        }</span>
+<span class="nc" id="L212">    }</span>
+
+    private void loadDrivers() {
+
+        try {
+
+<span class="nc" id="L218">            java.util.List&lt;Driver&gt; drivers =</span>
+<span class="nc" id="L219">                    service.getAllDrivers();</span>
+
+<span class="nc" id="L221">            model.setRowCount(0);</span>
+
+<span class="nc bnc" id="L223" title="All 2 branches missed.">            for (Driver driver : drivers) {</span>
+
+<span class="nc" id="L225">                model.addRow(new Object[]{</span>
+<span class="nc" id="L226">                        driver.getDriverId(),</span>
+<span class="nc" id="L227">                        driver.getName(),</span>
+<span class="nc" id="L228">                        driver.getPhoneNumber(),</span>
+<span class="nc bnc" id="L229" title="All 2 branches missed.">                        driver.isAvailable() ? &quot;Yes&quot; : &quot;No&quot;</span>
+                });
+<span class="nc" id="L231">            }</span>
+
+<span class="nc" id="L233">            clearFields();</span>
+
+<span class="nc" id="L235">        } catch (Exception e) {</span>
+
+<span class="nc" id="L237">            showError(e);</span>
+<span class="nc" id="L238">        }</span>
+<span class="nc" id="L239">    }</span>
+
+    private void clearFields() {
+
+<span class="nc" id="L243">        table.clearSelection();</span>
+
+<span class="nc" id="L245">        id.setText(&quot;&quot;);</span>
+<span class="nc" id="L246">        name.setText(&quot;&quot;);</span>
+<span class="nc" id="L247">        phone.setText(&quot;&quot;);</span>
+
+<span class="nc" id="L249">        id.setEditable(true);</span>
+<span class="nc" id="L250">    }</span>
+
+    private void showError(Exception e) {
+
+<span class="nc" id="L254">        JOptionPane.showMessageDialog(this,</span>
+<span class="nc" id="L255">                e.getMessage(),</span>
+                &quot;Error&quot;,
+                JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L258">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

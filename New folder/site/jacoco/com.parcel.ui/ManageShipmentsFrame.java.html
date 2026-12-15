@@ -1,0 +1,428 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ManageShipmentsFrame.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ParcelDeliveryManagementSystem</a> &gt; <a href="index.source.html" class="el_package">com.parcel.ui</a> &gt; <span class="el_source">ManageShipmentsFrame.java</span></div><h1>ManageShipmentsFrame.java</h1><pre class="source lang-java linenums">
+package com.parcel.ui;
+
+import com.parcel.model.Shipment;
+import com.parcel.model.ShipmentStatus;
+import com.parcel.repository.PersistentShipmentRepository;
+import com.parcel.service.ShipmentService;
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.util.List;
+import com.parcel.model.Driver;
+import com.parcel.service.DriverService;
+import java.time.LocalDate;
+
+public class ManageShipmentsFrame extends JFrame {
+
+<span class="nc" id="L19">    private final ShipmentService service =</span>
+            new ShipmentService(
+                    new PersistentShipmentRepository());
+
+<span class="nc" id="L23">    private final DefaultTableModel model =</span>
+            new DefaultTableModel(
+                    new String[]{
+                            &quot;ID&quot;, &quot;Tracking Number&quot;,
+                            &quot;Sender&quot;, &quot;Receiver&quot;,
+                            &quot;Weight&quot;, &quot;Fee&quot;,
+                            &quot;Status&quot;, &quot;Paid&quot;
+<span class="nc" id="L30">                    }, 0) {</span>
+
+                @Override
+                public boolean isCellEditable(int row, int column) {
+<span class="nc" id="L34">                    return false;</span>
+                }
+            };
+
+<span class="nc" id="L38">    private final JTable table = new JTable(model);</span>
+
+<span class="nc" id="L40">    private final JTextField searchField =</span>
+            new JTextField(20);
+
+<span class="nc" id="L43">    public ManageShipmentsFrame() {</span>
+
+<span class="nc" id="L45">        setTitle(&quot;Manage Shipments&quot;);</span>
+<span class="nc" id="L46">        setSize(1100, 600);</span>
+<span class="nc" id="L47">        setLocationRelativeTo(null);</span>
+<span class="nc" id="L48">        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);</span>
+
+<span class="nc" id="L50">        setLayout(new BorderLayout());</span>
+
+<span class="nc" id="L52">        JLabel title = new JLabel(</span>
+                &quot;Manage Shipments&quot;,
+                SwingConstants.CENTER);
+
+<span class="nc" id="L56">        title.setFont(new Font(&quot;Arial&quot;, Font.BOLD, 24));</span>
+<span class="nc" id="L57">        title.setBackground(new Color(25, 45, 75));</span>
+<span class="nc" id="L58">        title.setForeground(Color.WHITE);</span>
+<span class="nc" id="L59">        title.setOpaque(true);</span>
+<span class="nc" id="L60">        title.setPreferredSize(new Dimension(1100, 65));</span>
+
+<span class="nc" id="L62">        add(title, BorderLayout.NORTH);</span>
+
+<span class="nc" id="L64">        JPanel center = new JPanel(new BorderLayout());</span>
+
+<span class="nc" id="L66">        JPanel searchPanel = new JPanel();</span>
+
+<span class="nc" id="L68">        JButton search = new JButton(&quot;Search&quot;);</span>
+<span class="nc" id="L69">        JButton refresh = new JButton(&quot;Refresh&quot;);</span>
+
+<span class="nc" id="L71">        JComboBox&lt;ShipmentStatus&gt; statusFilter =</span>
+<span class="nc" id="L72">                new JComboBox&lt;&gt;(ShipmentStatus.values());</span>
+
+<span class="nc" id="L74">        JButton filter = new JButton(&quot;Filter&quot;);</span>
+
+<span class="nc" id="L76">        searchPanel.add(new JLabel(&quot;Search:&quot;));</span>
+<span class="nc" id="L77">        searchPanel.add(searchField);</span>
+<span class="nc" id="L78">        searchPanel.add(search);</span>
+<span class="nc" id="L79">        searchPanel.add(statusFilter);</span>
+<span class="nc" id="L80">        searchPanel.add(filter);</span>
+<span class="nc" id="L81">        searchPanel.add(refresh);</span>
+
+<span class="nc" id="L83">        center.add(searchPanel, BorderLayout.NORTH);</span>
+
+<span class="nc" id="L85">        table.setRowHeight(28);</span>
+<span class="nc" id="L86">        table.setSelectionMode(</span>
+                ListSelectionModel.SINGLE_SELECTION);
+
+<span class="nc" id="L89">        center.add(new JScrollPane(table),</span>
+                BorderLayout.CENTER);
+
+<span class="nc" id="L92">        add(center, BorderLayout.CENTER);</span>
+
+<span class="nc" id="L94">        JButton cancel = new JButton(&quot;Cancel Shipment&quot;);</span>
+<span class="nc" id="L95">        JButton assign = new JButton(&quot;Assign Driver&quot;);</span>
+<span class="nc" id="L96">        JButton pickup = new JButton(&quot;Schedule Pickup&quot;);</span>
+<span class="nc" id="L97">        JButton attempt = new JButton(&quot;Delivery Attempt&quot;);</span>
+<span class="nc" id="L98">        JButton confirm = new JButton(&quot;Confirm Delivery&quot;);</span>
+<span class="nc" id="L99">        JButton update = new JButton(&quot;Update Status&quot;);</span>
+<span class="nc" id="L100">        JButton back = new JButton(&quot;Back&quot;);</span>
+
+<span class="nc" id="L102">        JPanel buttons = new JPanel();</span>
+
+<span class="nc" id="L104">        buttons.add(update);</span>
+<span class="nc" id="L105">        buttons.add(assign);</span>
+<span class="nc" id="L106">        buttons.add(pickup);</span>
+<span class="nc" id="L107">        buttons.add(attempt);</span>
+<span class="nc" id="L108">        buttons.add(confirm);</span>
+<span class="nc" id="L109">        buttons.add(cancel);</span>
+<span class="nc" id="L110">        buttons.add(back);</span>
+
+<span class="nc" id="L112">        add(buttons, BorderLayout.SOUTH);</span>
+
+<span class="nc" id="L114">        search.addActionListener(e -&gt; execute(() -&gt;</span>
+<span class="nc" id="L115">                showShipments(service.searchShipments(</span>
+<span class="nc" id="L116">                        searchField.getText()))));</span>
+
+<span class="nc" id="L118">        refresh.addActionListener(e -&gt; loadShipments());</span>
+
+<span class="nc" id="L120">        filter.addActionListener(e -&gt; execute(() -&gt;</span>
+<span class="nc" id="L121">                showShipments(</span>
+<span class="nc" id="L122">                        service.filterShipmentsByStatus(</span>
+                                (ShipmentStatus)
+<span class="nc" id="L124">                                        statusFilter.getSelectedItem()))));</span>
+
+<span class="nc" id="L126">        cancel.addActionListener(e -&gt; cancelShipment());</span>
+
+<span class="nc" id="L128">        update.addActionListener(e -&gt; updateStatus());</span>
+<span class="nc" id="L129">        assign.addActionListener(e -&gt; assignDriver());</span>
+<span class="nc" id="L130">        pickup.addActionListener(e -&gt; schedulePickup());</span>
+<span class="nc" id="L131">        attempt.addActionListener(e -&gt; recordAttempt());</span>
+<span class="nc" id="L132">        confirm.addActionListener(e -&gt; confirmDelivery());</span>
+<span class="nc" id="L133">        assign.addActionListener(e -&gt; assignDriver());</span>
+<span class="nc" id="L134">        pickup.addActionListener(e -&gt; schedulePickup());</span>
+<span class="nc" id="L135">        attempt.addActionListener(e -&gt; recordAttempt());</span>
+<span class="nc" id="L136">        confirm.addActionListener(e -&gt; confirmDelivery());</span>
+
+<span class="nc" id="L138">        back.addActionListener(e -&gt; dispose());</span>
+
+<span class="nc" id="L140">        loadShipments();</span>
+<span class="nc" id="L141">    }</span>
+
+    private void showShipments(List&lt;Shipment&gt; shipments) {
+
+<span class="nc" id="L145">        model.setRowCount(0);</span>
+
+<span class="nc bnc" id="L147" title="All 2 branches missed.">        for (Shipment shipment : shipments) {</span>
+
+<span class="nc" id="L149">            model.addRow(new Object[]{</span>
+<span class="nc" id="L150">                    shipment.getShipmentId(),</span>
+<span class="nc" id="L151">                    shipment.getTrackingNumber(),</span>
+<span class="nc" id="L152">                    shipment.getSenderName(),</span>
+<span class="nc" id="L153">                    shipment.getReceiverName(),</span>
+<span class="nc" id="L154">                    shipment.getWeight(),</span>
+<span class="nc" id="L155">                    shipment.getDeliveryFee(),</span>
+<span class="nc" id="L156">                    shipment.getStatus(),</span>
+<span class="nc bnc" id="L157" title="All 2 branches missed.">                    shipment.isPaid() ? &quot;Yes&quot; : &quot;No&quot;</span>
+            });
+<span class="nc" id="L159">        }</span>
+<span class="nc" id="L160">    }</span>
+
+    private void loadShipments() {
+
+<span class="nc" id="L164">        execute(() -&gt; showShipments(</span>
+<span class="nc" id="L165">                service.getAllShipmentsFromDatabase()));</span>
+<span class="nc" id="L166">    }</span>
+
+    private String selectedTrackingNumber() {
+
+<span class="nc" id="L170">        int row = table.getSelectedRow();</span>
+
+<span class="nc bnc" id="L172" title="All 2 branches missed.">        if (row == -1) {</span>
+
+<span class="nc" id="L174">            JOptionPane.showMessageDialog(this,</span>
+                    &quot;Please select a shipment.&quot;);
+
+<span class="nc" id="L177">            return null;</span>
+        }
+
+<span class="nc" id="L180">        return model.getValueAt(</span>
+<span class="nc" id="L181">                table.convertRowIndexToModel(row), 1).toString();</span>
+    }
+
+    private void cancelShipment() {
+
+<span class="nc" id="L186">        String tracking = selectedTrackingNumber();</span>
+
+<span class="nc bnc" id="L188" title="All 2 branches missed.">        if (tracking == null) {</span>
+<span class="nc" id="L189">            return;</span>
+        }
+
+<span class="nc" id="L192">        int answer = JOptionPane.showConfirmDialog(</span>
+                this,
+                &quot;Cancel this shipment?&quot;,
+                &quot;Confirmation&quot;,
+                JOptionPane.YES_NO_OPTION);
+
+<span class="nc bnc" id="L198" title="All 2 branches missed.">        if (answer != JOptionPane.YES_OPTION) {</span>
+<span class="nc" id="L199">            return;</span>
+        }
+
+<span class="nc" id="L202">        execute(() -&gt; {</span>
+
+<span class="nc" id="L204">            boolean success = service.cancelShipment(tracking);</span>
+
+<span class="nc" id="L206">            JOptionPane.showMessageDialog(this,</span>
+<span class="nc bnc" id="L207" title="All 2 branches missed.">                    success</span>
+<span class="nc" id="L208">                            ? &quot;Shipment cancelled successfully!&quot;</span>
+<span class="nc" id="L209">                            : &quot;Shipment cannot be cancelled.&quot;);</span>
+
+<span class="nc" id="L211">            loadShipments();</span>
+<span class="nc" id="L212">        });</span>
+<span class="nc" id="L213">    }</span>
+
+    private void updateStatus() {
+
+<span class="nc" id="L217">        String tracking = selectedTrackingNumber();</span>
+
+<span class="nc bnc" id="L219" title="All 2 branches missed.">        if (tracking == null) {</span>
+<span class="nc" id="L220">            return;</span>
+        }
+
+<span class="nc" id="L223">        ShipmentStatus[] statuses = {</span>
+                ShipmentStatus.PICKED_UP,
+                ShipmentStatus.IN_TRANSIT,
+                ShipmentStatus.OUT_FOR_DELIVERY
+        };
+
+<span class="nc" id="L229">        ShipmentStatus status =</span>
+<span class="nc" id="L230">                (ShipmentStatus) JOptionPane.showInputDialog(</span>
+                        this,
+                        &quot;Select new status:&quot;,
+                        &quot;Update Status&quot;,
+                        JOptionPane.QUESTION_MESSAGE,
+                        null,
+                        statuses,
+                        statuses[0]);
+
+<span class="nc bnc" id="L239" title="All 2 branches missed.">        if (status == null) {</span>
+<span class="nc" id="L240">            return;</span>
+        }
+
+<span class="nc" id="L243">        execute(() -&gt; {</span>
+
+<span class="nc" id="L245">            boolean success =</span>
+<span class="nc" id="L246">                    service.updateShipmentStatus(</span>
+                            tracking, status);
+
+<span class="nc" id="L249">            JOptionPane.showMessageDialog(this,</span>
+<span class="nc bnc" id="L250" title="All 2 branches missed.">                    success</span>
+<span class="nc" id="L251">                            ? &quot;Status updated successfully!&quot;</span>
+<span class="nc" id="L252">                            : &quot;Status update failed.&quot;);</span>
+
+<span class="nc" id="L254">            loadShipments();</span>
+<span class="nc" id="L255">        });</span>
+<span class="nc" id="L256">    }</span>
+
+    private void assignDriver() {
+
+<span class="nc" id="L260">        String tracking = selectedTrackingNumber();</span>
+
+<span class="nc bnc" id="L262" title="All 2 branches missed.">        if (tracking == null) {</span>
+<span class="nc" id="L263">            return;</span>
+        }
+
+<span class="nc" id="L266">        execute(() -&gt; {</span>
+
+<span class="nc" id="L268">            DriverService driverService = new DriverService();</span>
+
+<span class="nc" id="L270">            List&lt;Driver&gt; availableDrivers =</span>
+<span class="nc" id="L271">                    driverService.getAllDrivers()</span>
+<span class="nc" id="L272">                            .stream()</span>
+<span class="nc" id="L273">                            .filter(Driver::isAvailable)</span>
+<span class="nc" id="L274">                            .toList();</span>
+
+<span class="nc bnc" id="L276" title="All 2 branches missed.">            if (availableDrivers.isEmpty()) {</span>
+
+<span class="nc" id="L278">                JOptionPane.showMessageDialog(this,</span>
+                        &quot;No available drivers.&quot;);
+
+<span class="nc" id="L281">                return;</span>
+            }
+
+<span class="nc" id="L284">            String[] options = availableDrivers.stream()</span>
+<span class="nc" id="L285">                    .map(d -&gt; d.getDriverId()</span>
+<span class="nc" id="L286">                            + &quot; - &quot; + d.getName())</span>
+<span class="nc" id="L287">                    .toArray(String[]::new);</span>
+
+<span class="nc" id="L289">            String selected =</span>
+<span class="nc" id="L290">                    (String) JOptionPane.showInputDialog(</span>
+                            this,
+                            &quot;Select a driver:&quot;,
+                            &quot;Assign Driver&quot;,
+                            JOptionPane.QUESTION_MESSAGE,
+                            null,
+                            options,
+                            options[0]);
+
+<span class="nc bnc" id="L299" title="All 2 branches missed.">            if (selected == null) {</span>
+<span class="nc" id="L300">                return;</span>
+            }
+
+<span class="nc" id="L303">            int index = java.util.Arrays.asList(options)</span>
+<span class="nc" id="L304">                    .indexOf(selected);</span>
+
+<span class="nc" id="L306">            boolean success = service.assignDriver(</span>
+<span class="nc" id="L307">                    tracking, availableDrivers.get(index));</span>
+
+<span class="nc" id="L309">            JOptionPane.showMessageDialog(this,</span>
+<span class="nc bnc" id="L310" title="All 2 branches missed.">                    success</span>
+<span class="nc" id="L311">                            ? &quot;Driver assigned successfully!&quot;</span>
+<span class="nc" id="L312">                            : &quot;Driver assignment failed.&quot;);</span>
+
+<span class="nc" id="L314">            loadShipments();</span>
+<span class="nc" id="L315">        });</span>
+<span class="nc" id="L316">    }</span>
+
+    private void schedulePickup() {
+
+<span class="nc" id="L320">        String tracking = selectedTrackingNumber();</span>
+
+<span class="nc bnc" id="L322" title="All 2 branches missed.">        if (tracking == null) {</span>
+<span class="nc" id="L323">            return;</span>
+        }
+
+<span class="nc" id="L326">        String input = JOptionPane.showInputDialog(</span>
+                this,
+                &quot;Enter pickup date (YYYY-MM-DD):&quot;,
+<span class="nc" id="L329">                LocalDate.now().plusDays(1).toString());</span>
+
+<span class="nc bnc" id="L331" title="All 2 branches missed.">        if (input == null) {</span>
+<span class="nc" id="L332">            return;</span>
+        }
+
+<span class="nc" id="L335">        execute(() -&gt; {</span>
+
+<span class="nc" id="L337">            LocalDate date = LocalDate.parse(input.trim());</span>
+
+<span class="nc" id="L339">            boolean success =</span>
+<span class="nc" id="L340">                    service.schedulePickup(tracking, date);</span>
+
+<span class="nc" id="L342">            JOptionPane.showMessageDialog(this,</span>
+<span class="nc bnc" id="L343" title="All 2 branches missed.">                    success</span>
+<span class="nc" id="L344">                            ? &quot;Pickup scheduled successfully!&quot;</span>
+<span class="nc" id="L345">                            : &quot;Pickup scheduling failed.&quot;);</span>
+
+<span class="nc" id="L347">            loadShipments();</span>
+<span class="nc" id="L348">        });</span>
+<span class="nc" id="L349">    }</span>
+
+    private void recordAttempt() {
+
+<span class="nc" id="L353">        String tracking = selectedTrackingNumber();</span>
+
+<span class="nc bnc" id="L355" title="All 2 branches missed.">        if (tracking == null) {</span>
+<span class="nc" id="L356">            return;</span>
+        }
+
+<span class="nc" id="L359">        execute(() -&gt; {</span>
+
+<span class="nc" id="L361">            boolean success =</span>
+<span class="nc" id="L362">                    service.recordDeliveryAttempt(tracking);</span>
+
+<span class="nc" id="L364">            JOptionPane.showMessageDialog(this,</span>
+<span class="nc bnc" id="L365" title="All 2 branches missed.">                    success</span>
+<span class="nc" id="L366">                            ? &quot;Delivery attempt recorded!&quot;</span>
+<span class="nc" id="L367">                            : &quot;Delivery attempt failed.&quot;);</span>
+
+<span class="nc" id="L369">            loadShipments();</span>
+<span class="nc" id="L370">        });</span>
+<span class="nc" id="L371">    }</span>
+
+    private void confirmDelivery() {
+
+<span class="nc" id="L375">        String tracking = selectedTrackingNumber();</span>
+
+<span class="nc bnc" id="L377" title="All 2 branches missed.">        if (tracking == null) {</span>
+<span class="nc" id="L378">            return;</span>
+        }
+
+<span class="nc" id="L381">        int answer = JOptionPane.showConfirmDialog(</span>
+                this,
+                &quot;Confirm shipment delivery?&quot;,
+                &quot;Confirm Delivery&quot;,
+                JOptionPane.YES_NO_OPTION);
+
+<span class="nc bnc" id="L387" title="All 2 branches missed.">        if (answer != JOptionPane.YES_OPTION) {</span>
+<span class="nc" id="L388">            return;</span>
+        }
+
+<span class="nc" id="L391">        execute(() -&gt; {</span>
+
+<span class="nc" id="L393">            boolean success =</span>
+<span class="nc" id="L394">                    service.confirmDelivery(tracking);</span>
+
+<span class="nc" id="L396">            JOptionPane.showMessageDialog(this,</span>
+<span class="nc bnc" id="L397" title="All 2 branches missed.">                    success</span>
+<span class="nc" id="L398">                            ? &quot;Delivery confirmed successfully!&quot;</span>
+<span class="nc" id="L399">                            : &quot;Delivery failed. Check status and payment.&quot;);</span>
+
+<span class="nc" id="L401">            loadShipments();</span>
+<span class="nc" id="L402">        });</span>
+<span class="nc" id="L403">    }</span>
+
+
+    private void execute(DatabaseAction action) {
+
+        try {
+
+<span class="nc" id="L410">            action.run();</span>
+
+<span class="nc" id="L412">        } catch (Exception e) {</span>
+
+<span class="nc" id="L414">            JOptionPane.showMessageDialog(this,</span>
+<span class="nc" id="L415">                    e.getMessage(),</span>
+                    &quot;Error&quot;,
+                    JOptionPane.ERROR_MESSAGE);
+<span class="nc" id="L418">        }</span>
+<span class="nc" id="L419">    }</span>
+
+    @FunctionalInterface
+    private interface DatabaseAction {
+
+        void run() throws Exception;
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Shipment.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ParcelDeliveryManagementSystem</a> &gt; <a href="index.source.html" class="el_package">com.parcel.model</a> &gt; <span class="el_source">Shipment.java</span></div><h1>Shipment.java</h1><pre class="source lang-java linenums">
+package com.parcel.model;
+import java.time.LocalDate;
+
+public class Shipment {
+
+    private int shipmentId;
+    private String trackingNumber;
+    private String senderName;
+    private String receiverName;
+    private String senderAddress;
+    private String receiverAddress;
+    private double weight;
+    private double length;
+    private double width;
+    private double height;
+    private ShipmentStatus status;
+    private double deliveryFee;
+    private Driver driver;
+    private LocalDate pickupDate;
+    private int deliveryAttempts;
+    private boolean paid;
+    public Shipment(int shipmentId, String trackingNumber,
+                    String senderName, String receiverName,
+                    String senderAddress, String receiverAddress,
+                    double weight, double length,
+                    double width, double height,
+<span class="fc" id="L28">                    ShipmentStatus status, double deliveryFee) {</span>
+
+<span class="fc" id="L30">        this.shipmentId = shipmentId;</span>
+<span class="fc" id="L31">        this.trackingNumber = trackingNumber;</span>
+<span class="fc" id="L32">        this.senderName = senderName;</span>
+<span class="fc" id="L33">        this.receiverName = receiverName;</span>
+<span class="fc" id="L34">        this.senderAddress = senderAddress;</span>
+<span class="fc" id="L35">        this.receiverAddress = receiverAddress;</span>
+<span class="fc" id="L36">        this.weight = weight;</span>
+<span class="fc" id="L37">        this.length = length;</span>
+<span class="fc" id="L38">        this.width = width;</span>
+<span class="fc" id="L39">        this.height = height;</span>
+<span class="fc" id="L40">        this.status = status;</span>
+<span class="fc" id="L41">        this.deliveryFee = deliveryFee;</span>
+<span class="fc" id="L42">    }</span>
+
+    public int getShipmentId() {
+<span class="fc" id="L45">        return shipmentId;</span>
+    }
+
+    public String getTrackingNumber() {
+<span class="fc" id="L49">        return trackingNumber;</span>
+    }
+
+    public String getSenderName() {
+<span class="fc" id="L53">        return senderName;</span>
+    }
+
+    public String getReceiverName() {
+<span class="fc" id="L57">        return receiverName;</span>
+    }
+
+    public String getSenderAddress() {
+<span class="fc" id="L61">        return senderAddress;</span>
+    }
+
+    public String getReceiverAddress() {
+<span class="fc" id="L65">        return receiverAddress;</span>
+    }
+
+    public double getWeight() {
+<span class="fc" id="L69">        return weight;</span>
+    }
+
+    public double getLength() {
+<span class="fc" id="L73">        return length;</span>
+    }
+
+    public double getWidth() {
+<span class="fc" id="L77">        return width;</span>
+    }
+
+    public double getHeight() {
+<span class="fc" id="L81">        return height;</span>
+    }
+
+    public ShipmentStatus getStatus() {
+<span class="fc" id="L85">        return status;</span>
+    }
+
+    public void setStatus(ShipmentStatus status) {
+<span class="fc" id="L89">        this.status = status;</span>
+<span class="fc" id="L90">    }</span>
+
+    public double getDeliveryFee() {
+<span class="fc" id="L93">        return deliveryFee;</span>
+    }
+
+    public void setDeliveryFee(double deliveryFee) {
+<span class="nc" id="L97">        this.deliveryFee = deliveryFee;</span>
+<span class="nc" id="L98">    }</span>
+
+    public Driver getDriver() {
+<span class="fc" id="L101">        return driver;</span>
+    }
+
+    public void setDriver(Driver driver) {
+<span class="fc" id="L105">        this.driver = driver;</span>
+<span class="fc" id="L106">    }</span>
+
+    public LocalDate getPickupDate() {
+<span class="fc" id="L109">        return pickupDate;</span>
+    }
+
+    public void setPickupDate(LocalDate pickupDate) {
+<span class="fc" id="L113">        this.pickupDate = pickupDate;</span>
+<span class="fc" id="L114">    }</span>
+
+    public int getDeliveryAttempts() {
+<span class="fc" id="L117">        return deliveryAttempts;</span>
+    }
+
+    public void incrementDeliveryAttempts() {
+<span class="fc" id="L121">        deliveryAttempts++;</span>
+<span class="fc" id="L122">    }</span>
+
+    public boolean isPaid() {
+<span class="fc" id="L125">        return paid;</span>
+    }
+
+    public void setPaid(boolean paid) {
+<span class="fc" id="L129">        this.paid = paid;</span>
+<span class="fc" id="L130">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
